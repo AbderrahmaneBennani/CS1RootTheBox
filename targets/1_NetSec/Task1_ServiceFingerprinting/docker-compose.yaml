@@ -1,0 +1,67 @@
+services:
+  # -------------------------------------------------------
+  # TASK 1: MAIN CONTAINER (Network Hub & HTTP/Python FTP)
+  # -------------------------------------------------------
+  task1-main:
+    build: .
+    container_name: target_fingerprint_main
+    ports:
+      # FTP Ports
+      - "210:210"
+      - "2100:2100"
+      - "2121:2121"
+      - "21000:21000"
+      # HTTP Ports
+      - "80:80"
+      - "8000:8000"
+      - "8080:8080"
+      - "8081:8081"
+      - "9000:9000"
+
+  # -------------------------------------------------------
+  # SIDECAR 1: vsftpd (Port 210)
+  # -------------------------------------------------------
+  task1-vsftpd:
+    image: alpine:3.18
+    container_name: target_fingerprint_vsftpd
+    network_mode: service:task1-main
+    volumes:
+      # Mount to a temporary name so we can fix permissions cleanly
+      - ./configs/vsftpd.conf:/etc/vsftpd/original_vsftpd.conf
+    # 1. Install vsftpd
+    # 2. Create the jail directory
+    # 3. Copy config and force root ownership (Fixes 500 OOPS)
+    # 4. Start vsftpd
+    command: >
+      /bin/sh -c "apk add --no-cache vsftpd &&
+      mkdir -p /var/run/vsftpd/empty &&
+      cp /etc/vsftpd/original_vsftpd.conf /etc/vsftpd/vsftpd.conf &&
+      chown root:root /etc/vsftpd/vsftpd.conf &&
+      vsftpd /etc/vsftpd/vsftpd.conf"
+    depends_on:
+      - task1-main
+
+  # -------------------------------------------------------
+  # SIDECAR 2: proftpd (Port 2100)
+  # -------------------------------------------------------
+  task1-proftpd:
+    image: alpine:3.18
+    container_name: target_fingerprint_proftpd
+    network_mode: service:task1-main
+    volumes:
+      - ./configs/proftpd.conf:/etc/proftpd/proftpd.conf
+    # We manually install proftpd and create the run directory it needs
+    command: /bin/sh -c "apk add --no-cache proftpd && mkdir -p /run/proftpd && proftpd --nodaemon -c /etc/proftpd/proftpd.conf"
+    depends_on:
+      - task1-main
+  # -------------------------------------------------------
+  # SIDECAR 3: pure-ftpd (Port 2121)
+  # -------------------------------------------------------
+  task1-pureftpd:
+    image: stilliard/pure-ftpd
+    container_name: target_fingerprint_pureftpd
+    network_mode: service:task1-main
+    # Start pure-ftpd on port 2121 explicitly
+    command: /usr/sbin/pure-ftpd -S 2121
+    depends_on:
+      - task1-main

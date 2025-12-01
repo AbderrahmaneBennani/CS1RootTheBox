@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  webapp:
+    build: .
+    restart: always
+    ports:
+      - "8888:8888"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # --- Database Settings ---
+      # Set the dialect to 'mysql'
+      RTB_DB_DIALECT: mysql
+      # This 'db' must match the database service name below
+      RTB_DB_HOST: db
+      RTB_DB_PORT: 3306
+      # These must match the 'db' service's environment variables
+      RTB_DB_NAME: rootthebox
+      RTB_DB_USER: rtb
+      RTB_DB_PASS: rtb_password
+    volumes:
+      # This volume saves your file uploads (like box images)
+      - "rtb-files:/opt/rtb/files"
+
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      # These must match the 'webapp' service's environment variables
+      MYSQL_ROOT_PASSWORD: root_password_CHANGE_ME
+      MYSQL_DATABASE: rootthebox
+      MYSQL_USER: rtb
+      MYSQL_PASSWORD: rtb_password
+    volumes:
+      # This is the most important part!
+      # It saves your database data to your computer.
+      - "rtb-mysql:/var/lib/mysql"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  memcached:
+    image: memcached:latest
+    restart: always
+
+volumes:
+  rtb-files:
+  rtb-mysql:
