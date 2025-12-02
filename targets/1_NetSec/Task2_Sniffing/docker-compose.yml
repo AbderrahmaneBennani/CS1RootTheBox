@@ -1,0 +1,8 @@
+services:
+  task2-sniffing:
+    build: .
+    container_name: target_sniffing
+    ports:
+      # Maps container 443 to localhost:8443
+      - "8443:443"
+    restart: no
