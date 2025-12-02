@@ -1,0 +1,14 @@
+services:
+  task4-dos:
+    build: .
+    container_name: target_dos
+    ports:
+      # Map container 443 to host 8443 (or 443 if you prefer)
+      # We use 8443 to avoid requiring sudo/root on the host
+      - "8443:443"
+    # Resource limits (Optional: ensures the container doesn't kill your host)
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
