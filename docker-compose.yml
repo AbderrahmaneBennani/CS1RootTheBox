@@ -1,9 +1,7 @@
-version: "3.9"
-
 services:
   webapp:
     build: .
-    restart: always
+    restart: no
     ports:
       - "8888:8888"
     depends_on:
@@ -26,7 +24,7 @@ services:
 
   db:
     image: mysql:8.0
-    restart: always
+    restart: no
     environment:
       # These must match the 'webapp' service's environment variables
       MYSQL_ROOT_PASSWORD: root_password_CHANGE_ME
@@ -44,7 +42,7 @@ services:
 
   memcached:
     image: memcached:latest
-    restart: always
+    restart: no
 
 volumes:
   rtb-files:
