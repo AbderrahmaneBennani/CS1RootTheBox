@@ -184,20 +184,18 @@
                                     {{ _("Game Materials") }}
                                 </a>
                             </li>
-                            {% if options.teams %}
                             <li>
                                 <a href="/admin/view/fileshare">
                                     <i class="fa fa-fw fa-files-o"></i>
-                                    {{ _("Team File Share") }}
+                                    {{ _("File Share") }}
                                 </a>
                             </li>
                             <li>
                                 <a href="/admin/view/pastebin">
                                     <i class="fa fa-fw fa-clipboard"></i>
-                                    {{ _("Team PasteBin") }}
+                                    {{ _("PasteBin") }}
                                 </a>
                             </li>
-                            {% end %}
                             {% if options.use_bots %}
                             <li>
                                 <a href="/user/bots/webmonitor">

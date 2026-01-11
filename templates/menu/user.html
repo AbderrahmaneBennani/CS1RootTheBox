@@ -101,17 +101,17 @@
                                 </a>
                             </li>
                             {% end %}
-                            {% if options.teams and options.team_sharing %}
+                            {% if options.team_sharing or not options.team_play %}
                             <li>
                                 <a href="/user/share/files">
                                     <i class="fa fa-fw fa-files-o"></i>
-                                    {{ _("Team File Share") }}
+                                    {{ _("File Share") }}
                               </a>
                             </li>
                             <li>
                                 <a href="/user/share/pastebin">
                                     <i class="fa fa-fw fa-clipboard"></i>
-                                    {{ _("Team PasteBin") }}
+                                    {{ _("PasteBin") }}
                               </a>
                             </li>
                             {% end %}
