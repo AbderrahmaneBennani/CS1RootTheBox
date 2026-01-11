@@ -24,7 +24,7 @@ import xml.etree.cElementTree as ET
 from builtins import str
 from uuid import uuid4
 
-from sqlalchemy import Column
+from sqlalchemy import Column, types
 from sqlalchemy.orm import backref, relationship
 from sqlalchemy.types import Boolean, String, Unicode
 
@@ -41,6 +41,11 @@ class Corporation(DatabaseObject):
     _name = Column(Unicode(32), unique=True, nullable=False)
     _description = Column(Unicode(512))
     _locked = Column(Boolean, default=False, nullable=False)
+
+    # --- NEW COLUMNS for Timer feature---
+    start_time = Column(types.DateTime, nullable=True)
+    end_time = Column(types.DateTime, nullable=True)
+    # -------------------
 
     boxes = relationship(
         "Box",
@@ -119,6 +124,9 @@ class Corporation(DatabaseObject):
             "uuid": self.uuid,
             "name": self.name,
             "description": self.description,
+            # for Timer feature
+            "start_time": str(self.start_time) if self.start_time else None,
+            "end_time": str(self.end_time) if self.end_time else None,
             # "boxes": [box.uuid for box in self.boxes],
         }
 

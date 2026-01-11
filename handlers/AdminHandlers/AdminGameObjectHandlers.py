@@ -33,6 +33,7 @@ import json
 import logging
 import re
 from builtins import str
+from datetime import datetime
 
 from handlers.BaseHandlers import BaseHandler
 from handlers.MissionsHandler import BoxHandler
@@ -88,9 +89,11 @@ class AdminCreateHandler(BaseHandler):
         if len(args) and args[0] in game_objects:
             if args[0] == "game_level":
                 game_levels = GameLevel.all()
-                self.render(game_objects[args[0]], game_levels=game_levels, box=box, errors=None)
+                # Added corporation=None
+                self.render(game_objects[args[0]], game_levels=game_levels, box=box, errors=None, corporation=None)
             else:
-                self.render(game_objects[args[0]], box=box, errors=None)
+                # Added corporation=None
+                self.render(game_objects[args[0]], box=box, errors=None, corporation=None)
         else:
             self.render("public/404.html")
 
@@ -573,16 +576,61 @@ class AdminEditHandler(BaseHandler):
             corp = Corporation.by_uuid(self.get_argument("uuid", ""))
             if corp is None:
                 raise ValidationError("Corporation does not exist")
+            
             name = self.get_argument("name", "")
             desc = self.get_argument("description", "")
+            
             if name != corp.name:
                 logging.info("Updated corporation name %s -> %s" % (corp.name, name))
                 corp.name = name
             if desc != corp.description:
                 logging.info(
-                    "Updated corporation name %s -> %s" % (corp.description, desc)
+                    "Updated corporation description %s -> %s" % (corp.description, desc)
                 )
                 corp.description = desc
+
+            # --- [NEW] SAVE TIMERS (No External Libraries) ---
+            from datetime import datetime, timedelta # Ensure this is imported
+
+            start_time = self.get_argument("start_time", "")
+            end_time = self.get_argument("end_time", "")
+
+            # Hack: Manually subtract 1 hour for Berlin Winter Time (UTC+1)
+            # If it is Summer (CEST), change 1 to 2.
+            offset_hours = 1 
+
+            if start_time:
+                try:
+                    # Clean the string "2023-10-27T10:00" -> "2023-10-27 10:00:00"
+                    clean_start = start_time.replace("T", " ")
+                    if len(clean_start) == 16: 
+                        clean_start += ":00"
+                    
+                    # Parse as "Berlin Time" (Naive)
+                    berlin_dt = datetime.strptime(clean_start, "%Y-%m-%d %H:%M:%S")
+                    
+                    # Convert to UTC by subtracting the offset
+                    # 10:00 Berlin - 1 Hour = 09:00 UTC
+                    corp.start_time = berlin_dt - timedelta(hours=offset_hours)
+                except ValueError:
+                    corp.start_time = None
+            else:
+                corp.start_time = None
+
+            if end_time:
+                try:
+                    clean_end = end_time.replace("T", " ")
+                    if len(clean_end) == 16:
+                        clean_end += ":00"
+                    
+                    berlin_dt = datetime.strptime(clean_end, "%Y-%m-%d %H:%M:%S")
+                    corp.end_time = berlin_dt - timedelta(hours=offset_hours)
+                except ValueError:
+                    corp.end_time = None
+            else:
+                corp.end_time = None
+            # -------------------------
+
             self.dbsession.add(corp)
             self.dbsession.commit()
             self.redirect("/admin/view/game_objects")

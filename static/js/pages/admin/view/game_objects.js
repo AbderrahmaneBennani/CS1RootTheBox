@@ -164,255 +164,311 @@ function testToken() {
 
 /* Add click events */
 $(document).ready(function() {
-    var reader = new commonmark.Parser({smart: true});
-    var writer = new commonmark.HtmlRenderer({safe: true, softbreak: "<br />"});
+  var reader = new commonmark.Parser({ smart: true });
+  var writer = new commonmark.HtmlRenderer({ safe: true, softbreak: "<br />" });
 
-    /* Markdown */
-    $(".markdown").each(function() {
-        var parsed = reader.parse($(this).text());
-        $(this).html(writer.render(parsed).trim());
-    });
+  /* Markdown */
+  $(".markdown").each(function () {
+    var parsed = reader.parse($(this).text());
+    $(this).html(writer.render(parsed).trim());
+  });
 
-    /* Corporation */
-    $("a[id^=edit-corporation-button]").click(function() {
-        getDetails("corporation", $(this).data("uuid"));
-    });
+  /* Corporation */
+  $("a[id^=edit-corporation-button]").click(function () {
+    var uuid = $(this).data("uuid");
 
-    $("#edit-corporation-submit").click(function() {
-        $("#edit-corporation-form").submit();
-    });
+    // Manual fetch to handle Date Formatting
+    $.post(
+      "/admin/ajax/objects",
+      {
+        obj: "corporation",
+        uuid: uuid,
+        _xsrf: getCookie("_xsrf"),
+      },
+      function (data) {
+        // Fill standard fields (IDs match HTML: #corporation-name, etc.)
+        $("#edit-corporation-uuid").val(data.uuid);
+        $("#corporation-name").val(data.name);
+        $("#corporation-description").val(data.description);
 
-    $("a[id^=delete-corporation-button]").click(function() {
-        $("#delete-corporation-uuid").val($(this).data("uuid"));
-    });
-
-    $("#delete-corporation-submit").click(function() {
-        $("#delete-corporation-form").submit();
-    });
-
-    /* Box */
-    $("a[id^=edit-box-button]").click(function() {
-        getDetails("box", $(this).data("uuid"));
-        $("#edit-box-corporation").val($(this).data("corporation-uuid"));
-    });
-
-    $("#edit-box-submit").click(function() {
-        $("#edit-box-form").submit();
-    });
-
-    $("a[id^=delete-box-button]").click(function() {
-        $("#delete-box-uuid").val($(this).data("uuid"));
-    });
-
-    $("#delete-box-submit").click(function() {
-        $("#delete-box-form").submit();
-    });
-
-    $("a[id^=lock-box-button]").click(function() {
-        $("#lock-box-uuid").val($(this).data("uuid"));
-        $("#lock-box-form").submit();
-    });
-
-    $("a[id^=lock-corp-button]").click(function() {
-        $("#lock-corp-uuid").val($(this).data("uuid"));
-        $("#lock-corp-form").submit();
-    });
-    
-    $("a[id^=lock-flag-button]").click(function() {
-        $("#lock-flag-uuid").val($(this).data("uuid"));
-        $("#lock-flag-form").submit();
-    });
-
-    /* IP Address */
-    $("#add-ip-address-submit").click(function() {
-        $("#add-ip-address-form").submit();
-    });
-
-    $("a[id^=add-ip-address-button]").click(function() {
-        $("#add-ip-address-uuid").val($(this).data("uuid"));
-    });
-
-    $("#delete-ip-address-submit").click(function() {
-        $("#delete-ip-address-form").submit();
-    });
-
-    $("a[id^=delete-ip-address-button]").click(function() {
-        $("#delete-ip-address-uuid").val($(this).data("uuid"));
-    });
-
-    $("#box-flag-submission-type-classic").click(function() {
-        $("#box-flag_submission_type").val("CLASSIC");
-        $("#box-flag-submission-type-classic-icon").removeClass("fa-square-o");
-        $("#box-flag-submission-type-classic-icon").addClass("fa-check-square-o");
-        $("#box-flag-submission-type-single-boxe-icon").removeClass("fa-check-square-o");
-        $("#box-flag-submission-type-single-box-icon").addClass("fa-square-o");
-    });
-    $("#box-flag-submission-type-single-box").click(function() {
-        $("#box-flag_submission_type").val("SINGLE_SUBMISSION_BOX");
-        $("#box-flag-submission-type-classic-icon").removeClass("fa-check-square-o");
-        $("#box-flag-submission-type-classic-icon").addClass("fa-square-o");
-        $("#box-flag-submission-type-single-box-icon").removeClass("fa-square-o");
-        $("#box-flag-submission-type-single-box-icon").addClass("fa-check-square-o");
-    });
-
-    /* Flag */
-    $("a[id^=edit-flag-button]").click(async function() {
-        await getBoxFlags($(this).data("box-uuid"), $(this).data("uuid"));
-        getDetails("flag", $(this).data("uuid"));
-        setFlagType($(this).data("flagtype"));
-        $("#test-token").val("");
-        $("#testtrue").hide();
-        $("#testfalse").hide();
-        $("#edit-flag-box").val($(this).data("box-uuid"));
-        $("#edit-flag-type").val($(this).data("flagtype"));
-        if ($(this).data("flagtype") === "static" || $(this).data("flagtype") === "regex") {
-            $("#casegroup").show();
-        } else {
-            $("#casegroup").hide();
+        // Format Start Time (Python " " -> HTML "T")
+        var start = "";
+        if (data.start_time && data.start_time !== "None") {
+          start = data.start_time.replace(" ", "T").substring(0, 16);
         }
-        if ($(this).data("flagtype") === "choice") {
-            $("#testflaggroup").hide();
-            $("#flagtokengroup").hide();
-            $("#choicegroup").show();
-        } else {
-            $("#testflaggroup").show();
-            $("#flattokengroup").show();
-            $("#choicegroup").hide();
+        $("#edit-corporation-start-time").val(start);
+
+        // Format End Time
+        var end = "";
+        if (data.end_time && data.end_time !== "None") {
+          end = data.end_time.replace(" ", "T").substring(0, 16);
         }
-    });
+        $("#edit-corporation-end-time").val(end);
 
-    $("#edit-flag-submit").click(function() {
-        $("#edit-flag-form").submit();
-    });
+        // Open Modal
+        $("#edit-corporation-modal").modal();
+      },
+      "json"
+    );
+  });
 
-    $("a[id^=delete-flag-button]").click(function() {
-        $("#delete-flag-uuid").val($(this).data("uuid"));
-    });
+  $("#edit-corporation-submit").click(function () {
+    $("#edit-corporation-form").submit();
+  });
 
-    $("#delete-flag-submit").click(function() {
-        $("#delete-flag-form").submit();
-    });
+  $("a[id^=delete-corporation-button]").click(function () {
+    $("#delete-corporation-uuid").val($(this).data("uuid"));
+  });
 
-    $("#case-enable").click(function() {
-        $("#flag-case-sensitive").val(1);
-        $("#case-enable-icon").removeClass("fa-square-o");
-        $("#case-enable-icon").addClass("fa-check-square-o");
-        $("#case-disable-icon").removeClass("fa-check-square-o");
-        $("#case-disable-icon").addClass("fa-square-o");
-        testToken();
-    });
-    $("#case-disable").click(function() {
-        $("#flag-case-sensitive").val(0);
-        $("#case-disable-icon").removeClass("fa-square-o");
-        $("#case-disable-icon").addClass("fa-check-square-o");
-        $("#case-enable-icon").removeClass("fa-check-square-o");
-        $("#case-enable-icon").addClass("fa-square-o");
-        testToken();
-    });
-    $(".add-more").click(function(){
-        var html = $(".copy").html();
-        var siblings = $(".after-add-more").siblings(":last");
-        if (siblings.length > 0) {
-            siblings.after(html);
-        } else {
-            $(".after-add-more").after(html);
-        }
-    });
+  $("#delete-corporation-submit").click(function () {
+    $("#delete-corporation-form").submit();
+  });
 
-    $("body").on("click",".remove",function(){ 
-        $(this).parents(".choice-control-group").remove();
-    });
+  /* Box */
+  $("a[id^=edit-box-button]").click(function () {
+    getDetails("box", $(this).data("uuid"));
+    $("#edit-box-corporation").val($(this).data("corporation-uuid"));
+  });
 
-    /* Hint */
-    $("a[id^=edit-hint-button]").click(function() {
-        getDetails("hint", $(this).data("uuid"));
-    });
+  $("#edit-box-submit").click(function () {
+    $("#edit-box-form").submit();
+  });
 
-    $("#edit-hint-submit").click(function() {
-        $("#edit-hint-form").submit();
-    });
+  $("a[id^=delete-box-button]").click(function () {
+    $("#delete-box-uuid").val($(this).data("uuid"));
+  });
 
-    $("a[id^=delete-hint-button]").click(function() {
-        $("#delete-hint-uuid").val($(this).data("uuid"));
-    });
+  $("#delete-box-submit").click(function () {
+    $("#delete-box-form").submit();
+  });
 
-    $("#delete-hint-submit").click(function() {
-        $("#delete-hint-form").submit();
-    });
+  $("a[id^=lock-box-button]").click(function () {
+    $("#lock-box-uuid").val($(this).data("uuid"));
+    $("#lock-box-form").submit();
+  });
 
-    /* Avatar */
-    $(".boxavatarimg").click(function() {
-        var filename = $(this).attr('value');
-        $("#box_avatar_select").val(filename);
-        $("#avatarfilename").text("File: " + filename.replace("box/","").replace(/^C:\\fakepath\\/, ""));
-        $("#avatarclose").click();
-    });
-    $("#box-avatar").change(function(){
-        $("#avatarfilename").text("File: " + $(this).val().replace(/^C:\\fakepath\\/, ""));
-        $("#box_avatar_select").val("");
-    });
-    $("#removeavatar").click(function(){
-        $("#avatarfilename").text("File: None");
-        $("#box_avatar_select").val("none");
-    });
-    $("#change_avatar_button").click(function(){
-        $("#edit-box-modal").hide(); 
-    });
-    $("#avatarclose").click(function(){
-        $("#edit-box-modal").show(); 
-    });
-    $("#uploadbutton").click(function(){
-        $("#box-avatar").click(); 
-    });
-    $("#test-token").change(function() {
-        testToken();
-    });
-    $("#flag-token").change(function() {
-        testToken();
-    });
-    $(function () {
-        $('#hint-description').markdownToolbar(false, reader, writer);
-        $('#box-description').markdownToolbar(false, reader, writer);
-        $('#flag-description').markdownToolbar(false, reader, writer);
-    })
-    /* reorder flags */
-    var fixHelperModified = function(e, tr) {
-        var $originals = tr.children();
-        var $helper = tr.clone();
-        $helper.children().each(function(index) {
-            $(this).width($originals.eq(index).width())
-        });
-        return $helper;
+  $("a[id^=lock-corp-button]").click(function () {
+    $("#lock-corp-uuid").val($(this).data("uuid"));
+    $("#lock-corp-form").submit();
+  });
+
+  $("a[id^=lock-flag-button]").click(function () {
+    $("#lock-flag-uuid").val($(this).data("uuid"));
+    $("#lock-flag-form").submit();
+  });
+
+  /* IP Address */
+  $("#add-ip-address-submit").click(function () {
+    $("#add-ip-address-form").submit();
+  });
+
+  $("a[id^=add-ip-address-button]").click(function () {
+    $("#add-ip-address-uuid").val($(this).data("uuid"));
+  });
+
+  $("#delete-ip-address-submit").click(function () {
+    $("#delete-ip-address-form").submit();
+  });
+
+  $("a[id^=delete-ip-address-button]").click(function () {
+    $("#delete-ip-address-uuid").val($(this).data("uuid"));
+  });
+
+  $("#box-flag-submission-type-classic").click(function () {
+    $("#box-flag_submission_type").val("CLASSIC");
+    $("#box-flag-submission-type-classic-icon").removeClass("fa-square-o");
+    $("#box-flag-submission-type-classic-icon").addClass("fa-check-square-o");
+    $("#box-flag-submission-type-single-boxe-icon").removeClass(
+      "fa-check-square-o"
+    );
+    $("#box-flag-submission-type-single-box-icon").addClass("fa-square-o");
+  });
+  $("#box-flag-submission-type-single-box").click(function () {
+    $("#box-flag_submission_type").val("SINGLE_SUBMISSION_BOX");
+    $("#box-flag-submission-type-classic-icon").removeClass(
+      "fa-check-square-o"
+    );
+    $("#box-flag-submission-type-classic-icon").addClass("fa-square-o");
+    $("#box-flag-submission-type-single-box-icon").removeClass("fa-square-o");
+    $("#box-flag-submission-type-single-box-icon").addClass(
+      "fa-check-square-o"
+    );
+  });
+
+  /* Flag */
+  $("a[id^=edit-flag-button]").click(async function () {
+    await getBoxFlags($(this).data("box-uuid"), $(this).data("uuid"));
+    getDetails("flag", $(this).data("uuid"));
+    setFlagType($(this).data("flagtype"));
+    $("#test-token").val("");
+    $("#testtrue").hide();
+    $("#testfalse").hide();
+    $("#edit-flag-box").val($(this).data("box-uuid"));
+    $("#edit-flag-type").val($(this).data("flagtype"));
+    if (
+      $(this).data("flagtype") === "static" ||
+      $(this).data("flagtype") === "regex"
+    ) {
+      $("#casegroup").show();
+    } else {
+      $("#casegroup").hide();
+    }
+    if ($(this).data("flagtype") === "choice") {
+      $("#testflaggroup").hide();
+      $("#flagtokengroup").hide();
+      $("#choicegroup").show();
+    } else {
+      $("#testflaggroup").show();
+      $("#flattokengroup").show();
+      $("#choicegroup").hide();
+    }
+  });
+
+  $("#edit-flag-submit").click(function () {
+    $("#edit-flag-form").submit();
+  });
+
+  $("a[id^=delete-flag-button]").click(function () {
+    $("#delete-flag-uuid").val($(this).data("uuid"));
+  });
+
+  $("#delete-flag-submit").click(function () {
+    $("#delete-flag-form").submit();
+  });
+
+  $("#case-enable").click(function () {
+    $("#flag-case-sensitive").val(1);
+    $("#case-enable-icon").removeClass("fa-square-o");
+    $("#case-enable-icon").addClass("fa-check-square-o");
+    $("#case-disable-icon").removeClass("fa-check-square-o");
+    $("#case-disable-icon").addClass("fa-square-o");
+    testToken();
+  });
+  $("#case-disable").click(function () {
+    $("#flag-case-sensitive").val(0);
+    $("#case-disable-icon").removeClass("fa-square-o");
+    $("#case-disable-icon").addClass("fa-check-square-o");
+    $("#case-enable-icon").removeClass("fa-check-square-o");
+    $("#case-enable-icon").addClass("fa-square-o");
+    testToken();
+  });
+  $(".add-more").click(function () {
+    var html = $(".copy").html();
+    var siblings = $(".after-add-more").siblings(":last");
+    if (siblings.length > 0) {
+      siblings.after(html);
+    } else {
+      $(".after-add-more").after(html);
+    }
+  });
+
+  $("body").on("click", ".remove", function () {
+    $(this).parents(".choice-control-group").remove();
+  });
+
+  /* Hint */
+  $("a[id^=edit-hint-button]").click(function () {
+    getDetails("hint", $(this).data("uuid"));
+  });
+
+  $("#edit-hint-submit").click(function () {
+    $("#edit-hint-form").submit();
+  });
+
+  $("a[id^=delete-hint-button]").click(function () {
+    $("#delete-hint-uuid").val($(this).data("uuid"));
+  });
+
+  $("#delete-hint-submit").click(function () {
+    $("#delete-hint-form").submit();
+  });
+
+  /* Avatar */
+  $(".boxavatarimg").click(function () {
+    var filename = $(this).attr("value");
+    $("#box_avatar_select").val(filename);
+    $("#avatarfilename").text(
+      "File: " + filename.replace("box/", "").replace(/^C:\\fakepath\\/, "")
+    );
+    $("#avatarclose").click();
+  });
+  $("#box-avatar").change(function () {
+    $("#avatarfilename").text(
+      "File: " +
+        $(this)
+          .val()
+          .replace(/^C:\\fakepath\\/, "")
+    );
+    $("#box_avatar_select").val("");
+  });
+  $("#removeavatar").click(function () {
+    $("#avatarfilename").text("File: None");
+    $("#box_avatar_select").val("none");
+  });
+  $("#change_avatar_button").click(function () {
+    $("#edit-box-modal").hide();
+  });
+  $("#avatarclose").click(function () {
+    $("#edit-box-modal").show();
+  });
+  $("#uploadbutton").click(function () {
+    $("#box-avatar").click();
+  });
+  $("#test-token").change(function () {
+    testToken();
+  });
+  $("#flag-token").change(function () {
+    testToken();
+  });
+  $(function () {
+    $("#hint-description").markdownToolbar(false, reader, writer);
+    $("#box-description").markdownToolbar(false, reader, writer);
+    $("#flag-description").markdownToolbar(false, reader, writer);
+  });
+  /* reorder flags */
+  var fixHelperModified = function (e, tr) {
+      var $originals = tr.children();
+      var $helper = tr.clone();
+      $helper.children().each(function (index) {
+        $(this).width($originals.eq(index).width());
+      });
+      return $helper;
     },
-        updateIndex = function(e, ui) {
-            hintcheck = {}
-            hints = ui.item.closest(".startflags").siblings(".starthints");
-            $('td.index', ui.item.parent()).each(function (i) {
-                var inc = i+1;
-                $(this).text(inc);
-                var flagname = $(this).next().next();
-                var beforename = flagname.text();
-                if (beforename.startsWith("Question ")) {
-                    var aftername = "Question " + inc;
-                    if (beforename !== aftername) {
-                        flagname.text("Question " + inc);
-                        hintcheck[beforename] = aftername;
-                    }
-                }
-                data = {'uuid': $(this).data("uuid"), 'order': (inc), '_xsrf': getCookie("_xsrf")};
-                $.post('/admin/edit/flag_order', data);
-            });
-            hintupdate = hints.find(".flagname");
-            for (var i = 0; i < hintupdate.length; i++) {
-                fname = $(hintupdate[i]).text();
-                if (fname in hintcheck) {
-                    $(hintupdate[i]).text(hintcheck[fname]);
-                }
-            }
+    updateIndex = function (e, ui) {
+      hintcheck = {};
+      hints = ui.item.closest(".startflags").siblings(".starthints");
+      $("td.index", ui.item.parent()).each(function (i) {
+        var inc = i + 1;
+        $(this).text(inc);
+        var flagname = $(this).next().next();
+        var beforename = flagname.text();
+        if (beforename.startsWith("Question ")) {
+          var aftername = "Question " + inc;
+          if (beforename !== aftername) {
+            flagname.text("Question " + inc);
+            hintcheck[beforename] = aftername;
+          }
+        }
+        data = {
+          uuid: $(this).data("uuid"),
+          order: inc,
+          _xsrf: getCookie("_xsrf"),
         };
-    
-    $(".sort tbody").sortable({
-        helper: fixHelperModified,
-        stop: updateIndex
-    }).disableSelection();
+        $.post("/admin/edit/flag_order", data);
+      });
+      hintupdate = hints.find(".flagname");
+      for (var i = 0; i < hintupdate.length; i++) {
+        fname = $(hintupdate[i]).text();
+        if (fname in hintcheck) {
+          $(hintupdate[i]).text(hintcheck[fname]);
+        }
+      }
+    };
+
+  $(".sort tbody")
+    .sortable({
+      helper: fixHelperModified,
+      stop: updateIndex,
+    })
+    .disableSelection();
 });

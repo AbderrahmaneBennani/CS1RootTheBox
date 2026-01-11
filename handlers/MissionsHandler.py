@@ -30,6 +30,7 @@ from builtins import next, str
 
 from past.utils import old_div
 from tornado.options import options
+from datetime import datetime
 
 from handlers.BaseHandlers import BaseHandler
 from libs.SecurityDecorators import authenticated, game_started
@@ -42,6 +43,26 @@ from models.Hint import Hint
 from models.Penalty import Penalty
 from models.Team import Team
 
+# --- ADD THIS HELPER FUNCTION BEFORE THE CLASSES ---
+def is_corporation_active(corporation):
+    """
+    Returns False if the corporation is currently time-locked.
+    """
+    if not corporation:
+        return True
+    
+    now = datetime.now()
+
+    # Check Auto-Start (Lock if we are BEFORE the start time)
+    if corporation.start_time and now < corporation.start_time:
+        return False
+        
+    # Check Auto-End (Lock if we are AFTER the end time)
+    if corporation.end_time and now > corporation.end_time:
+        return False
+        
+    return True
+# ---------------------------------------------------
 
 class FirstLoginHandler(BaseHandler):
     @authenticated
@@ -150,6 +171,28 @@ class BoxHandler(BaseHandler):
         uuid = self.get_argument("uuid", "")
         token = self.get_argument("token", "")
         user = self.get_current_user()
+
+        # --- [NEW] ENFORCER LOGIC ---
+        # 1. Identify the Corporation
+        target_box = None
+        if box_id:
+            target_box = Box.by_id(box_id)
+        elif uuid:
+            flag = Flag.by_uuid(uuid)
+            if flag:
+                target_box = flag.box
+        
+        # 2. Check if the Corporation is active
+        if target_box and target_box.corporation:
+            if not is_corporation_active(target_box.corporation):
+                 self.render(
+                    "missions/status.html", 
+                    errors=None,
+                    info=[f"LOCKED: The '{target_box.corporation.name}' corporation is currently closed."]
+                )
+                 return  # <--- CRITICAL: STOPS THE CRASH
+        # ----------------------------
+
         if (box_id and Box.by_id(box_id).locked) or (
             box_id is None and uuid and Flag.by_uuid(uuid).box.locked
         ):

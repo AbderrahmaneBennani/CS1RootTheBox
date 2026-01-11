@@ -28,10 +28,11 @@ import os
 import random
 import sys
 from builtins import input, str
-from datetime import datetime
+from datetime import datetime, timezone
 
 import nose
 from tornado.options import define, options
+from tornado.ioloop import PeriodicCallback
 
 from libs.ConfigHelpers import save_config, save_config_image
 from libs.ConsoleColors import *
@@ -43,6 +44,48 @@ def current_time():
     """Nicely formatted current time as a string"""
     return str(datetime.now()).split(" ")[1].split(".")[0]
 
+def check_corporation_timers():
+    """
+    Background task: Checks start/end times and auto-locks/unlocks corporations.
+    """
+    from models import dbsession
+    from models.Corporation import Corporation
+    from datetime import datetime, timezone  # <--- Update Import
+    import logging
+
+    try:
+        corps = Corporation.all()
+        
+        # 1. Get Aware UTC time, then make it Naive to match the DB
+        # This gives you "Right Now in UTC" but without the timezone tag attached
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        
+        for corp in corps:
+            # Skip if no timers set
+            if not corp.start_time and not corp.end_time:
+                continue
+
+            should_be_locked = False
+            
+            # Case 1: Before Start Time -> LOCKED
+            if corp.start_time and now < corp.start_time:
+                should_be_locked = True
+                
+            # Case 2: After End Time -> LOCKED
+            if corp.end_time and now > corp.end_time:
+                should_be_locked = True
+
+            # Use public 'locked' property
+            if corp.locked != should_be_locked:
+                status = "LOCKED" if should_be_locked else "UNLOCKED"
+                logging.info(f"[Auto-Timer] Corporation '{corp.name}' is now {status}")
+                corp.locked = should_be_locked
+                dbsession.add(corp)
+        
+        dbsession.commit()
+
+    except Exception as e:
+        logging.error(f"[Auto-Timer Error] {e}")
 
 def start():
     """Update the database schema"""
@@ -56,6 +99,10 @@ def start():
             # Skipped if alembic record ahead for branch compatibility
             os._exit(1)
 
+    # --- START THE TIMER ---
+    # Check timers every 60 seconds (60000 ms)
+    PeriodicCallback(check_corporation_timers, 5000).start()
+    # ---------------------------------
     """ Starts the application """
     from handlers import start_server
 

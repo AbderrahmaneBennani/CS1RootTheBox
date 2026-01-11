@@ -159,6 +159,20 @@
             {% else %}
                 <a style="float:right; margin-top: 10px;"  class="btn" href="/admin/view/game_objects#{{ box.uuid }}">{{ _("Return to Edit") }}</a>
             {% end %}
+            {% if box.corporation.start_time or box.corporation.end_time %}
+            <div class="well" style="text-align: center; margin-top: 10px; padding: 10px;">
+                <h4 style="margin: 0 0 10px 0;">
+                    <i class="fa fa-clock-o"></i> Corporation Schedule
+                    <small>({{ box.corporation.name }})</small>
+                </h4>
+                <span class="corp-timer-detail"
+                      data-start="{{ box.corporation.start_time if box.corporation.start_time else '' }}"
+                      data-end="{{ box.corporation.end_time if box.corporation.end_time else '' }}"
+                      style="font-size: 1.2em; font-weight: bold;">
+                      Loading Timer...
+                </span>
+            </div>
+            {% end %}  
         </h1>
         <div style="margin-top: -5px; margin-bottom: -5px;">
             {% if box.category %}{{ box.category }}{% end %}
