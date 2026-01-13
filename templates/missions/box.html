@@ -159,20 +159,52 @@
             {% else %}
                 <a style="float:right; margin-top: 10px;"  class="btn" href="/admin/view/game_objects#{{ box.uuid }}">{{ _("Return to Edit") }}</a>
             {% end %}
-            {% if box.corporation.start_time or box.corporation.end_time %}
-            <div class="well" style="text-align: center; margin-top: 10px; padding: 10px;">
-                <h4 style="margin: 0 0 10px 0;">
-                    <i class="fa fa-clock-o"></i> Corporation Schedule
-                    <small>({{ box.corporation.name }})</small>
-                </h4>
-                <span class="corp-timer-detail"
-                      data-start="{{ box.corporation.start_time if box.corporation.start_time else '' }}"
-                      data-end="{{ box.corporation.end_time if box.corporation.end_time else '' }}"
-                      style="font-size: 1.2em; font-weight: bold;">
-                      Loading Timer...
-                </span>
+            <div class="well" style="margin: 20px 0; padding: 20px;">
+                {% if box.avatar and box.avatar != "none" %}
+                    <div class="row-fluid">
+
+                        <div class="span6" style="text-align: center;">
+                            <img src="/avatars/{{ box.avatar }}" class="img-polaroid" style="max-height: 120px; width: auto;" />
+                            {% if has_materials() and not has_box_materials(box) %}
+                                <div style="margin-top: 8px;">
+                                    <a class="btn btn-small" href="/materials">
+                                        <i class="fa fa-fw fa-folder-open-o"></i> {{ _("Materials") }}
+                                    </a>
+                                </div>
+                            {% end %}
+                        </div>
+                    
+                        <div class="span6" style="text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 120px;">
+                            <h5 class="muted" style="margin: 0 0 5px 0; text-transform: uppercase; letter-spacing: 1px;">
+                                <i class="fa fa-clock-o"></i> Corporation Schedule
+                            </h5>
+                            <small>({{ box.corporation.name }})</small>
+
+                            <h3 class="corp-timer-detail"
+                                data-start="{{ box.corporation.start_time if box.corporation.start_time else '' }}"
+                                data-end="{{ box.corporation.end_time if box.corporation.end_time else '' }}"
+                                style="margin-top: 5px;">
+                                Loading...
+                            </h3>
+                        </div>
+                    </div>
+                
+                {% else %}
+                    <div style="text-align: center;">
+                        <h5 class="muted" style="margin: 0 0 5px 0; text-transform: uppercase; letter-spacing: 1px;">
+                            <i class="fa fa-clock-o"></i> Corporation Schedule
+                        </h5>
+                        <small>({{ box.corporation.name }})</small>
+
+                        <h3 class="corp-timer-detail"
+                            data-start="{{ box.corporation.start_time if box.corporation.start_time else '' }}"
+                            data-end="{{ box.corporation.end_time if box.corporation.end_time else '' }}"
+                            style="margin-top: 5px;">
+                            Loading...
+                        </h3>
+                    </div>
+                {% end %}
             </div>
-            {% end %}  
         </h1>
         <div style="margin-top: -5px; margin-bottom: -5px;">
             {% if box.category %}{{ box.category }}{% end %}
@@ -207,18 +239,10 @@
         <div class="container">
             <div class="well">
                 <div>                   
-                    {% if box.avatar != "none" %}
-                    <div class="span4" style="margin: 0 30px 5px 3px;">
-                        <img src="/avatars/{{ box.avatar }}" class="img-polaroid" />
-                        {% if has_materials() and not has_box_materials(box) %}
-                            <a style="margin-top: 10px;" class="btn" href="/materials"><i class="fa fa-fw fa-folder-open-o"></i>
-                            {{ _("Game Materials") }}</a>
-                        {% end %}
+                    <h2 style="text-align: center; margin-bottom: 20px;">{{ _("Description") }}</h2>                
+                    <div class="markdown" style="text-align: justify; padding: 0 20px; font-size: 1.1em;">
+                        {{ box.description }}
                     </div>
-                    {% end %}
-                    <div class="preformatted" style="overflow: hidden; white-space: nowrap; text-align: center; margin-top: 5px;">***** {% if options.story_mode %}{{ _("BEGIN SECURE COMMUNIQUE") }}{% else %}{{ _("DESCRIPTION") }}{% end %} *****************************************************************************************************************************************</div>
-                    <div class="preformatted markdown" style="text-align: justify; padding: 0 20px; margin-left: 10px;">{{ box.description }}</div>
-                    <div class="preformatted" style="overflow: hidden; white-space: nowrap; text-align: center; margin: 0;">*****{% if options.story_mode %} {{ _("END SECURE COMMUNIQUE") }} {% end %}**********************************************************************************************************************************************************************</div>
                 </div>
                 <br clear="all" />
             </div>
