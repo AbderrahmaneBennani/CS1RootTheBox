@@ -256,8 +256,8 @@ class Box(DatabaseObject):
     def description(self, value):
         if value is None:
             return ""
-        if 4096 < len(value):
-            raise ValidationError("Description cannot be greater than 4096 characters")
+        if 8192 < len(value):
+            raise ValidationError("Description cannot be greater than 8192 characters")
         self._description = str(value)
 
     @property
