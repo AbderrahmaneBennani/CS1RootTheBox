@@ -23,9 +23,12 @@
     <button id="unlock-game-level-submit" class="btn btn-primary" type="button">{{ _("Unlock") }}</button>
   </div>
 </div>
-{% end %} 
+{% end %}
 
 {% block content %} 
+{% from models.GameLevel import GameLevel %} 
+{% from models.Corporation import Corporation %} 
+{% import datetime %}
 {% from models.GameLevel import GameLevel %} 
 {% from models.Corporation import Corporation %} 
 {% if options.group_by_corp %} 
@@ -51,8 +54,12 @@
   {% for corp in corps %} 
       {# -- PREVENT FORMATTER SPLITTING TAGS -- #}
       {% set skip_corp = options.group_by_corp and len(corp.boxes) == 0 %}
-      {% if skip_corp %}{% continue %}{% end %} 
-      
+      {% if skip_corp %}{% continue %}{% end %}
+
+      {# NEW(Invisible State): Removed 'and not box.locked' so locked boxes appear #}
+      {% if corp.start_time and corp.start_time > datetime.datetime.utcnow() %}
+          {% continue %}
+      {% end %}
       {% for index, level in enumerate(GameLevel.all()) %} 
           {# CHANGE: Use level.boxes instead of level.unlocked_boxes() so we can see locked ones #}
           {% if len(level.boxes) > 0 %} 
@@ -100,22 +107,21 @@
                         </div>
                     {% end %}
                     <hr />
-                {% end %} 
+                {% end %}
 
                 {% if has_level %}
                 <div class="container">
                   {% set boxes = [] %} 
                   {# CHANGE: Iterate all boxes in level, not just unlocked ones #}
                   {% for box in sorted(level.boxes) %}
-                      {# CHANGE: Removed 'and not box.locked' so locked boxes appear #}
-                      {% if len(box.flags) > 0 %} 
+                          {# CHANGE: Removed filter if no flags added #}
                           {% if options.group_by_corp %} 
                               {% set boxcorp = Corporation.by_id(box.corporation_id) %} 
                               {% if boxcorp == corp %}{% set boxes.append(box) %}{% end %} 
                           {% else %} 
                               {% set boxes.append(box) %} 
                           {% end %} 
-                      {% end %} 
+                      
                   {% end %} 
                   
                   {% for box in boxes[::3] %}
