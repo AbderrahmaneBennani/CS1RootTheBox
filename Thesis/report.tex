@@ -1,0 +1,88 @@
+\documentclass[english,report]{i1thesis}
+
+\def\theauthor{Texy McTexface}
+\def\theadvisor{The Very Best, M.Sc.}
+
+% It's possible to insert multiple authors, advisors or examiners:
+%\def\theadvisor{Some guy, M.Sc., \\ & Some other guy, M.Sc}
+% In this case, you should also pluralize the "Advisor" text:
+%\def\textadvisor{Advisors}
+
+\def\theexaminer{Prof. Dr.-Ing. Felix Freiling}
+%\def\theexaminer{Prof. Dr.-Ing. Michael Tielemann}
+%\def\theexaminer{PD Dr.-Ing. Christian Riess}
+%\def\theexaminer{PD Dr. Zinaida Benenson}
+\def\thetitle{Why i1 to rule the world}
+\def\theplace{Erlangen}
+\def\thedate{\today}
+
+\begin{document}
+
+\makethetitle
+\maketoc
+
+\section{Introduction}
+\label{sec:introduction}
+
+\Blindtext[1]
+
+\section{Individual sections depending on the project}
+\label{sec:todo}
+
+\Blindtext[1]
+
+\section{Future Work}
+\label{sec:futurework}
+
+\Blindtext[1]
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\Blindtext[1]
+
+In the following, there are some usage examples. Related work may be cited via
+\cite{DBLP:conf/sp/FratantonioQCL17} if you only need a reference, or you can
+automatically include the authors' names via \citet{DBLP:conf/sp/FratantonioQCL17}.
+
+English quotations are done ``like this''. If you are unsure, you can also do it
+\textquote{like this}.
+
+Referencing a point inside this document works like this: \Cref{sec:introduction}
+and will point to a pre-defined label. Code in a Figure is depicted in
+\Cref{fig:test}. It is okay that the figure floats to the top of the page.
+\begin{figure}
+    \begin{center}
+    \begin{lstlisting}[language=Python]
+#I am a comment
+
+def just_for_testing(derp):
+    return "test"
+    \end{lstlisting}
+    \end{center}
+    \caption{I am a caption.}
+    \label{fig:test}
+\end{figure}
+
+Footnotes work intuitively\footnote{via the footnote command.}.
+
+\makebib
+
+\vfill
+\makedeclaration
+
+% Please read the following declaration carefully and adapt it for your own work!
+\section*{Declaration of Generative AI and AI‐assisted Technologies in the Writing Process}
+During the preparation of this work, AI technologies were used to assist in the writing process. Specifically, the following tools were used:
+\begin{itemize}
+    \item \textbf{Grammarly} (Grammarly, Inc., San Francisco, CA, USA) was used in order to check for grammar and style consistency
+    \item \textbf{ChatGPT} (GPT‐4) (OpenAI, San Francisco, CA, USA) was used in order to assist with rephrasing and improving readability
+    \item \textbf{DeepL} (DeepL SE, Köln, Germany) was used for exemplary translations and general translation aid
+    \item \textbf{Add or remove} items according to your work
+\end{itemize}
+After using these tools, the manuscript was carefully reviewed and the content was edited as needed. No
+tools or services were used for content generation. The content of this report was entirely created by the
+author, unless stated otherwise, who has ensured that all material presented reflects their original work and research.
+The author takes full responsibility for the content of this report.
+
+\end{document}
