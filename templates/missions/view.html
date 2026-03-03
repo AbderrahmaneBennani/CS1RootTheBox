@@ -29,7 +29,6 @@
 {% from models.GameLevel import GameLevel %} 
 {% from models.Corporation import Corporation %} 
 {% import datetime %}
-{% from models.GameLevel import GameLevel %} 
 {% from models.Corporation import Corporation %} 
 {% if options.group_by_corp %} 
     {% set corps = Corporation.all() %} 
@@ -62,8 +61,14 @@
       {% end %}
       {% for index, level in enumerate(GameLevel.all()) %} 
           {# CHANGE: Use level.boxes instead of level.unlocked_boxes() so we can see locked ones #}
-          {% if len(level.boxes) > 0 %} 
-          
+          {# --- NEW LOGIC: Check if this Level has boxes for THIS Corporation --- #}
+          {% set corp_has_boxes_in_level = False %}
+          {% for box in level.boxes %}
+              {% if box.corporation_id == corp.id %}
+                  {% set corp_has_boxes_in_level = True %}
+              {% end %}
+          {% end %}
+          {% if corp_has_boxes_in_level %}
               {% if options.group_by_corp %}
               <h2>
                   {{ corp.name }}&nbsp;
@@ -83,32 +88,7 @@
 
               {% if not hidden_level %}
               <div class="well">
-                {% if len(GameLevel.all()) > 1 %}
-                    <h3 class="levelheader">
-                      {% if has_level %}
-                          <i class="fa fa-unlock-alt"></i>
-                      {% else %}
-                          <i class="fa fa-lock"></i>
-                      {% end %} 
-                      {{ level.name }}&nbsp;
-                    </h3>
-                    {% if level.description %}
-                        <h4 class="levelheader">({{ level.description }})</h4>
-                    {% end %} 
-                    
-                    {% if team and has_level %}
-                        <div class="progress" style="height: 10px; background-color: #424242">
-                          {% if len(level.flags) == 0 %}
-                              <div class="bar minibar" style="width: 0%;" title="0 / 0"></div>
-                          {% else %}
-                              {% set prog = (len(team.level_flags(level.number)) / float(len(level.flags))) * 100.0 %}
-                              <div class="bar minibar" style="width: {{ prog }}%;" title="{{ len(team.level_flags(level.number)) }} / {{ len(level.flags) }}"></div>
-                          {% end %}
-                        </div>
-                    {% end %}
-                    <hr />
-                {% end %}
-
+                {# CHANGE: Removed Game Level Header #}
                 {% if has_level %}
                 <div class="container">
                   {% set boxes = [] %} 
