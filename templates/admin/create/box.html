@@ -1,5 +1,5 @@
-{% extends "../../main.html" %} {% block title %}{{_("Create Box")}}{% end %} {%
-block header %}
+{% extends "../../main.html" %} {% block title %}{{_("Create Box")}}{% end %} 
+{% block header %}
 <link
   rel="stylesheet"
   href="/static/css/markdown-toolbar.css"
@@ -8,10 +8,13 @@ block header %}
 <script src="/static/js/libs/commonmark.min.js"></script>
 <script src="/static/js/libs/markdown-toolbar.js"></script>
 <script src="/static/js/pages/admin/create/box.js"></script>
-{% end %} {% block modals %} {% from models.GameLevel import GameLevel %} {%
-from models.Category import Category %} {% from models.Corporation import
-Corporation %} {% from libs.XSSImageCheck import filter_avatars %} {% from
-tornado.options import options %} {% set avatars = filter_avatars("box") %}
+{% end %} {% block modals %} 
+{% from models.GameLevel import GameLevel %} 
+{% from models.Category import Category %}
+{% from models.Corporation import Corporation %}
+{% from libs.XSSImageCheck import filter_avatars %}
+{% from tornado.options import options %}
+{% set avatars = filter_avatars("box") %}
 <!-- Select Avatars -->
 <div
   id="change-box-avatar-modal"
@@ -44,8 +47,7 @@ tornado.options import options %} {% set avatars = filter_avatars("box") %}
           /></a>
         </center>
       </div>
-      {% if avatars.index(avatar) + 1 < len(avatars) %} {% set avatar1 =
-      avatars[avatars.index(avatar) + 1] %}
+      {% if avatars.index(avatar) + 1 < len(avatars) %} {% set avatar1 = avatars[avatars.index(avatar) + 1] %}
       <div class="span3">
         <center>
           <a href="#" class="boxavatarimg" value="{{avatar1}}"
@@ -56,8 +58,8 @@ tornado.options import options %} {% set avatars = filter_avatars("box") %}
           /></a>
         </center>
       </div>
-      {% end %} {% if avatars.index(avatar) + 2 < len(avatars) %} {% set avatar2
-      = avatars[avatars.index(avatar) + 2] %}
+      {% end %}
+      {% if avatars.index(avatar) + 2 < len(avatars) %} {% set avatar2 = avatars[avatars.index(avatar) + 2] %}
       <div class="span3">
         <center>
           <a href="#" class="boxavatarimg" value="{{avatar2}}"
@@ -82,8 +84,7 @@ tornado.options import options %} {% set avatars = filter_avatars("box") %}
     {{_("Create Box")}}
   </h1>
   <div>
-    {{_("Note: Files or documents for the challenge can be placed in the Game
-    Materials.")}}
+    {{_("Note: Files or documents for the challenge can be placed in the Game Materials.")}}
   </div>
   <br />
   {% if errors is not None and len(errors) != 0 %} {% for error in errors %}
@@ -151,8 +152,7 @@ tornado.options import options %} {% set avatars = filter_avatars("box") %}
           >
             {% for corp in Corporation.all() %}
             <option value="{{ corp.uuid }}">
-              {% if corp.name != "" %}{{ corp.name }}{% else %}({{_("No
-              name")}}){% end %}
+              {% if corp.name != "" %}{{ corp.name }}{% else %}({{_("No name")}}){% end %}
             </option>
             {% end %}
           </select>
@@ -244,8 +244,7 @@ tornado.options import options %} {% set avatars = filter_avatars("box") %}
       </div>
       <div class="control-group">
         <label class="control-label" for="reward"
-          >{% if options.banking %}{{_("Reward")}}{% else %}{{_("Points")}}{%
-          end %}</label
+          >{% if options.banking %}{{_("Reward")}}{% else %}{{_("Points")}}{% end %}</label
         >
         <div class="controls">
           <input
