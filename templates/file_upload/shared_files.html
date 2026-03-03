@@ -35,6 +35,8 @@
 {% end %}
 
 {% block content %}
+    {% from models.Corporation import Corporation %}
+    {% import datetime %}
     <div class="container">
         <h1>
             <i class="fa fa-files-o"></i>
@@ -57,9 +59,18 @@
                     <fieldset>
                         <label for="files">{{ _("File") }} ({{ _("Max") }} 50Mb)</label>
                         <input required id="files" name="files" multiple="multiple" type="file" />
-                        <label for="description">{{ _("Description") }}</label>
-                        <textarea id="description" name="description" type="text" placeholder="{{ _('File Description') }}">
-                        </textarea>
+                        <label for="description">{{ _("Exercise Sheet") }}</label>
+                        <select id="description" name="description" required style="width: 100%;">
+                            <option value="" disabled selected>{{ _("Select the active sheet...") }}</option>
+                            {% for corp in Corporation.all() %}
+                                {% set now = datetime.datetime.utcnow() %}
+                                {% set is_started = not corp.start_time or corp.start_time <= now %}
+                                {% set is_active = not corp.end_time or corp.end_time > now %}
+                                {% if is_started and is_active and corp.name %}
+                                    <option value="{{ corp.name }}">{{ corp.name }}</option>
+                                {% end %}
+                            {% end %}
+                        </select>
                     </fieldset>
                     <button class="btn">
                         <i class="fa fa-fw fa-upload"></i>
@@ -90,7 +101,7 @@
                                             <strong>{{ _("Created") }}: </strong> {{ share.created }}</strong> <br />
                                             <strong>{{ _("File Size") }}: </strong> {{ share.byte_size }} {{ _("bytes") }} <br />
                                             <p>
-                                                <strong>{{ _("Description") }}:</strong>
+                                                <strong>{{ _("Sheet") }}:</strong>
                                                 {{ share.description }}
                                             </p>
                                             <br />
