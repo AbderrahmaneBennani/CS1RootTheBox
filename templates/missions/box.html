@@ -382,11 +382,26 @@
                                     {% else %}         
                                         <td class="shortcolumn">
                                             {% if box.flag_submission_type != FlagsSubmissionType.SINGLE_SUBMISSION_BOX or not flag.is_static %}
-                                            <a id="capture-{% if flag.is_file %}file{% elif flag.type == FLAG_CHOICE %}choice{% else %}text{%end%}-flag-button{{ index }}" class="btn btn-mini" data-toggle="modal" href="#capture-{% if flag.is_file %}file{% elif flag.type == FLAG_CHOICE %}choice{% else %}text{% end %}-flag-modal" 
-                                            data-uuid="{{ flag.uuid }}" data-choices='{{ str(flag.choicelist()) }}'>
-                                                <i class="fa fa-flag"></i>
-                                                {{ _("Submit") }}
-                                            </a>
+                                                
+                                                {# --- NEW LOGIC: Convert dummy flag into a 1-click button --- #}
+                                                {% if flag.name == "Mark as Done" %}
+                                                    <form method="post" action="/user/missions/boxes?uuid={{ box.uuid }}" style="margin: 0;">
+                                                        {% raw xsrf_form_html() %}
+                                                        <input type="hidden" name="uuid" value="{{ flag.uuid }}" />
+                                                        <input type="hidden" name="token" value="DONE" />
+                                                        <button type="submit" class="btn btn-success btn-small" style="width: 100%; white-space: nowrap;">
+                                                            <i class="fa fa-check"></i> {{ _("Mark as Done") }}
+                                                        </button>
+                                                    </form>
+                                                
+                                                {# --- STANDARD LOGIC: Show normal modal button for real flags --- #}
+                                                {% else %}
+                                                    <a id="capture-{% if flag.is_file %}file{% elif flag.type == FLAG_CHOICE %}choice{% else %}text{%end%}-flag-button{{ index }}" class="btn btn-mini" data-toggle="modal" href="#capture-{% if flag.is_file %}file{% elif flag.type == FLAG_CHOICE %}choice{% else %}text{% end %}-flag-modal" 
+                                                    data-uuid="{{ flag.uuid }}" data-choices='{{ str(flag.choicelist()) }}'>
+                                                        <i class="fa fa-flag"></i>
+                                                        {{ _("Submit") }}
+                                                    </a>
+                                                {% end %}
                                             {% end %}
                                         </td>
                                     {% end %}
