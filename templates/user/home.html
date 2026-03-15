@@ -16,10 +16,12 @@
 
 {% block content %}
 {% from models.GameLevel import GameLevel %}
-
+{% from models.Corporation import Corporation %}
+{% import datetime %}
 {% from models.Hint import Hint %}
 {% from tornado.options import options %}
 {% set team = user.team %}
+
 <div class="row-fluid">
     <div class="span6">
         <div class="row">
@@ -56,7 +58,7 @@
                                     <th style="text-align: center;"><h5 style="display: inline;">{{ _("Active Bots") }}</h5></th>
                                 {% end %}
                                 {% if hintcount > 0 %}
-                                <th style="text-align: center;"><h5 style="display: inline;">{{ _("Hints Taken") }}</h5></th>
+                                <!--<th style="text-align: center;"><h5 style="display: inline;">{{ _("Hints Taken") }}</h5></th>-->
                                 {% end %}
                                 <th style="text-align: center;"><h5 style="display: inline;">{{ _("Flags Captured") }}</h5></th>
                                 <th style="text-align: right;"><h5 style="display: inline;">{% if options.banking %}{{ _("Bank Account") }}{% else %}{{ _("Score") }}{% end %}</h5></th>
@@ -73,9 +75,9 @@
                                 {% if options.use_bots %}
                                     <td style="text-align: center;">{{ team.bot_count }}</td>
                                 {% end %}
-                                {% if hintcount > 0 %}
+                                 <!--{% if hintcount > 0 %}
                                     <td style="text-align: center;">{{ len(team.hints) }}</td>
-                                {% end %}
+                                {% end %}-->
                                 <td style="text-align: center;">{{ len(team.flags) }}</td>
                                 <td style="text-align: right;">{% if options.banking %}${% end %}{{ team.money }}</td>
                             </tr>
@@ -89,15 +91,13 @@
         </div>
         {% if len(Category.all()) > 2 %}
             <div class="row">
-                <!-- Only looks good if there are at least 3 categories -->
                 <div class="span11 offset1 well">
                     <h2><i class="fa fa-star"></i> {% if options.teams %}{{ _("Team") }} {% end %}{{ _("Skill Progress") }}</h2>
                     <hr style="margin-bottom: 8px;">
                     <center>
                     {% if game_started %}
                         <div id="spider_skills" style="height:400px; max-width: 550px;" data-uuid="{{ team.uuid }}" data-name="{{ _('Categories') }}">
-                            <!-- Spider Chart Here -->
-                        </div>
+                            </div>
                     {% else %}
                         <div class="row" style="padding-top: 15px;">
                             <div class="span1" style="text-align: right;">
@@ -111,10 +111,10 @@
                     </center>
                 </div>
             </div>
-            {% end %} 
+        {% end %} 
 
         {% if not visitor %}
-		{% from models.MarketItem import MarketItem %}
+        {% from models.MarketItem import MarketItem %}
         <div class="row">
             <div class="span11 offset1 well">
                 <h2>
@@ -132,17 +132,17 @@
                     </div>
                 </div>
                 <br/>
-				{% if options.show_organizor_help %}
-				<div class="row">
+                {% if options.show_organizor_help %}
+                <div class="row">
                     <div class="span1 offset1" style="text-align: center; padding-top: 5px;">
                         <i class="fa fa-question-circle" style="font-size: 180%;"></i>
                     </div>
                     <div class="span7 msgdescription">
-							{{ _("If you have any questions or need help do not hestitate to ask one of the organizers.") }}
+                            {{ _("If you have any questions or need help do not hestitate to ask one of the organizers.") }}
                     </div>
                 </div>
-				<br/>
-				{% end %}
+                <br/>
+                {% end %}
                 <div class="row">
                     <div class="span1 offset1" style="text-align: center; padding-top: 5px;">
                         <i class="fa fa-crosshairs" style="font-size: 180%;"></i>
@@ -177,7 +177,6 @@
                         {{ _("Failure has a cost. Be careful as penalties are applied when incorrect answers are submitted.") }}  
                         {{ _("The deduction is") }} {{ options.flag_penalty_cost }}% {{ _("of the flag's value. It will start on the") }} {% set n = options.flag_start_penalty %}{{str(n)+("th" if 4<=n%100<=20 else {1:"st",2:"nd",3:"rd"}.get(n%10, "th"))}} 
                         {{ _("attempt and continue until the") }} {% set n = options.flag_stop_penalty - 1 %}{{str(n)+("th" if 4<=n%100<=20 else {1:"st",2:"nd",3:"rd"}.get(n%10, "th"))}}. {{ _("No further penalty thereafter.") }}
-                        <!-- Max loss is {{ (options.flag_stop_penalty - options.flag_start_penalty) * options.flag_penalty_cost }}% of the flag's value. -->
                     </div>
                 </div>
                 <br/>
@@ -199,21 +198,21 @@
                         <i class="fa fa-shopping-cart" style="font-size: 180%;"></i>
                     </div>
                     <div class="span7 msgdescription">
-						{% if options.use_black_market %}
-							{{ _("The black market is open and you know a guy. The following items are available:") }}
-							{% set market_items = MarketItem.all() %}
-							{% if market_items %}
-								<ul>
-								{% for index, item in enumerate(market_items) %}
-									{% if item.name in options.allowed_market_items %}
-										<li>
-											<b>{{ _(item.name) }}</b>: {{ _(item.description) }}
-										</li>
-									{% end %}
-								{% end %}
-								</ul>
-							{% end %}
-						{% end %}
+                        {% if options.use_black_market %}
+                            {{ _("The black market is open and you know a guy. The following items are available:") }}
+                            {% set market_items = MarketItem.all() %}
+                            {% if market_items %}
+                                <ul>
+                                {% for index, item in enumerate(market_items) %}
+                                    {% if item.name in options.allowed_market_items %}
+                                        <li>
+                                            <b>{{ _(item.name) }}</b>: {{ _(item.description) }}
+                                        </li>
+                                    {% end %}
+                                {% end %}
+                                </ul>
+                            {% end %}
+                        {% end %}
                     </div>
                 </div>
                 <br/>
@@ -252,78 +251,96 @@
     </div>
     {% end %}
 
-    <div class="span5 well" style="width: 46%;">
+   <div class="span5 well" style="width: 46%;">
         <h2>
             <i class="fa fa-flag"></i> 
-            {% if options.teams %}{{ _("Team") }} {% end %}{{ _("Mission Progress") }}
+            {% if options.teams %}{{ _("Team") }} {% end %}{{ _("Sheets Progress") }}
         </h2>
         <hr style="margin-bottom: 8px;">
         {% if game_started %}
-            {% for index, level in enumerate(GameLevel.all()) %}
-                {% set show_level = level.type != "hidden" or (level.type == "hidden" and level in team.game_levels) %}
-                {% if len(level.unlocked_boxes()) > 0 and team and show_level %}
-                    {% if len(GameLevel.all()) > 1 %}
+            {% for corp in Corporation.all() %}
+                {% set now = datetime.datetime.utcnow() %}
+                
+                {# --- HIDE FUTURE SHEETS --- #}
+                {% if corp.start_time and corp.start_time > now %}
+                    {% continue %}
+                {% end %}
+                
+                {# --- GET ONLY UNLOCKED BOXES FOR THIS SHEET --- #}
+                {% set corp_boxes = [] %}
+                {% for box in corp.boxes %}
+                    {% set box_level = GameLevel.by_id(box.game_level_id) %}
+                    {% set level_unlocked = box_level.type == 'none' or (team and box_level in team.game_levels) %}
+                    
+                    {# Ignore boxes that are empty, explicitly locked, or in a locked Game Level #}
+                    {% if len(box.flags) > 0 and not box.locked and level_unlocked %}
+                        {% set corp_boxes.append(box) %}
+                    {% end %}
+                {% end %}
+                
+                {% if len(corp_boxes) > 0 %}
                     <h3 class="levelheader">
-                        {% if level.type == 'none' or level in team.game_levels %}
-                            <i class="fa fa-unlock-alt"></i>
-                        {% else %}
-                            <i class="fa fa-lock"></i>
+                        <i class="fa fa-folder-open-o"></i> {{ corp.name }}
+                    </h3>
+                    {% if corp.description %}<h4 class="levelheader">({{ corp.description }})</h4>{% end %}
+                    
+                    {# --- CALCULATE PROGRESS PERCENTAGE FOR THIS SHEET --- #}
+                    {% set corp_flags = [] %}
+                    {% set captured_flags = [] %}
+                    {% for box in corp_boxes %}
+                        {% for flag in box.flags %}
+                            {% set corp_flags.append(flag) %}
+                            {% if team and flag in team.flags %}
+                                {% set captured_flags.append(flag) %}
+                            {% end %}
                         {% end %}
-                        {{ level.name }}&nbsp;
-                    </h3>{% end %}
-                    {% if level.description %}<h4 class="levelheader">({{ level.description }})<h4>{% end %}
-                    {% if len(team.level_flags(level.number)) != 0 %}
+                    {% end %}
+                    
+                    {% if len(corp_flags) > 0 %}
                         <div class="progress" style="height: 8px; margin-bottom: 15px; background-color: #424242;">
-                            <div class="bar minibar" style="width: {{ ( len(team.level_flags(level.number)) /  float(len(level.flags)) ) * 100.0 }}%;" title="{{ len(team.level_flags(level.number)) }} / {{ len(level.flags) }}">
+                            <div class="bar minibar" style="width: {{ ( len(captured_flags) / float(len(corp_flags)) ) * 100.0 }}%;" title="{{ len(captured_flags) }} / {{ len(corp_flags) }}">
                             </div>
                         </div>
                     {% end %}
-                    {% if level.type == 'none' or level in team.game_levels %}
-                        <hr style="margin: 5px 0;">
-                        {% for box in sorted(level.unlocked_boxes()) %}
-                            {% if not box.locked and len(box.flags) > 0 %}
-                            <div class="row" style="margin-left: 16px;">
-                                <div class="span4">
-                                    <a href="/user/missions/boxes?uuid={{ box.uuid }}">
-                                        <h5 style="display: inline;">
-                                            {% if box.operating_system.lower() == "windows" %}
-                                            <i class="fa fa-windows"></i>
-                                            {% elif box.operating_system.lower() == "linux" %}
-                                            <i class="fa fa-linux"></i>
-                                            {% elif box.operating_system.lower() == "apple" %}
-                                            <i class="fa fa-apple"></i>
-                                            {% elif box.operating_system.lower() == "?" %}
-                                            <i class="fa fa-desktop"></i>
-                                            {% else %}
-                                            <i class="fa fa-th"></i>
-                                            {% end %} {{ box.corporation.name }} - {{ box.name }}
-                                        </h5>
-                                    </a>
-                                </div>
-                                {% set flagcount=0 %} 
-                                {% for index, flag in enumerate(sorted(box.flags)) %} 
-                                    {% if flag in team.flags %} 
-                                        {% set flagcount += 1 %}
-                                    {% end %} 
-                                {% end %}
-                                <div class="span8" style="padding-top: 6px;">
-                                    <table style="width: 100%; margin: 0 3px;"><tr>
-                                    {% for index, flag in enumerate(sorted(box.flags)) %} 
-                                        <td style="padding: 0 3px;">
-                                            <div class="progress" style="height: 8px; background-color: #424242;" title="{{ flag.name }}">
-                                                <div class="bar minibar" style="width: {% if flag in team.flags %}100{% else %}0{% end %}%;"></div>
-                                            </div>
-                                        </td>
-                                    {% end %}
-                                    </tr></table>
-                                </div>
+                    
+                    <hr style="margin: 5px 0;">
+                    
+                    {# --- CHECK IF SHEET IS EXPIRED TO GRAY OUT BOXES --- #}
+                    {% set is_expired = corp.end_time and corp.end_time < now %}
+                    
+                    {% for box in sorted(corp_boxes) %}
+                        <div class="row" style="margin-left: 16px;">
+                            <div class="span4">
+                                <a href="/user/missions/boxes?uuid={{ box.uuid }}" {% if is_expired %}style="opacity: 0.5; filter: grayscale(100%); cursor: not-allowed;" onclick="return false;" title="LOCKED (Deadline Passed)"{% end %}>
+                                    <h5 style="display: inline;">
+                                        {% if box.operating_system.lower() == "windows" %}
+                                        <i class="fa fa-windows"></i>
+                                        {% elif box.operating_system.lower() == "linux" %}
+                                        <i class="fa fa-linux"></i>
+                                        {% elif box.operating_system.lower() == "apple" %}
+                                        <i class="fa fa-apple"></i>
+                                        {% elif box.operating_system.lower() == "?" %}
+                                        <i class="fa fa-desktop"></i>
+                                        {% else %}
+                                        <i class="fa fa-th"></i>
+                                        {% end %} {{ box.name }}
+                                    </h5>
+                                </a>
                             </div>
-                            {% end %}
-                        {% end %}
-                        <br/>
-                    {% else %}
-                        <hr style="margin: 5px 0;">
+                            <div class="span8" style="padding-top: 6px;">
+                                <table style="width: 100%; margin: 0 3px;"><tr>
+                                {% for flag in sorted(box.flags) %} 
+                                    <td style="padding: 0 3px;">
+                                        <div class="progress" style="height: 8px; background-color: #424242;" title="{{ flag.name }}">
+                                            <div class="bar minibar" style="width: {% if team and flag in team.flags %}100{% else %}0{% end %}%;"></div>
+                                        </div>
+                                    </td>
+                                {% end %}
+                                </tr></table>
+                            </div>
+                        </div>
                     {% end %}
+                    <br/>
                 {% end %}
             {% end %}
         {% else %}
@@ -337,97 +354,108 @@
             </div>
         {% end %}
     </div>
-        {% if options.teams %}
-        
-        <div class="span5 well" style="width: 46%;">
-            <h2>
-                <i class="fa fa-flag"></i> 
-                {{ _("Player") }} {{ _("Mission Progress") }}
-            </h2>
-            <hr style="margin-bottom: 8px;">
-            {% if game_started %}
-                {% for index, level in enumerate(GameLevel.all()) %}
-                    {% set show_level = level.type != "hidden" or (level.type == "hidden" and level in team.game_levels) %}
-                    {% if len(level.unlocked_boxes()) > 0 and team and show_level %}
-                        {% if len(GameLevel.all()) > 1 %}
-                        <h3 class="levelheader">
-                            {% if level.type == 'none' or level in team.game_levels %}
-                                <i class="fa fa-unlock-alt"></i>
-                            {% else %}
-                                <i class="fa fa-lock"></i>
-                            {% end %}
-                            {{ level.name }}&nbsp;
-                        </h3>{% end %}
-                        {% if level.description %}<h4 class="levelheader">({{ level.description }})<h4>{% end %}
-                        {% if len(team.level_flags(level.number)) != 0 %}
-                            <div class="progress" style="height: 8px; margin-bottom: 15px; background-color: #424242;">
-                                <div class="bar minibar" style="width: {{ ( len(team.level_flags(level.number)) /  float(len(level.flags)) ) * 100.0 }}%;" title="{{ len(team.level_flags(level.number)) }} / {{ len(level.flags) }}">
-                                </div>
-                            </div>
-                        {% end %}
-                        {% if level.type == 'none' or level in team.game_levels %}
-                            <hr style="margin: 5px 0;">
-                            {% for box in sorted(level.unlocked_boxes()) %}
-                                {% if not box.locked and len(box.flags) > 0 %}
-                                <div class="row" style="margin-left: 16px;">
-                                    <div class="span4">
-                                        <a href="/user/missions/boxes?uuid={{ box.uuid }}">
-                                            <h5 style="display: inline;">
-                                                {% if box.operating_system.lower() == "windows" %}
-                                                <i class="fa fa-windows"></i>
-                                                {% elif box.operating_system.lower() == "linux" %}
-                                                <i class="fa fa-linux"></i>
-                                                {% elif box.operating_system.lower() == "apple" %}
-                                                <i class="fa fa-apple"></i>
-                                                {% elif box.operating_system.lower() == "?" %}
-                                                <i class="fa fa-desktop"></i>
-                                                {% else %}
-                                                <i class="fa fa-th"></i>
-                                                {% end %} {{ box.corporation.name }} - {{ box.name }}
-                                            </h5>
-                                        </a>
-                                    </div>
-                                    {% set flagcount=0 %} 
-                                    {% for index, flag in enumerate(sorted(box.flags)) %} 
-                                        {% if flag in user.flags %} 
-                                            {% set flagcount += 1 %}
-                                        {% end %} 
-                                    {% end %}
-                                    <div class="span8" style="padding-top: 6px;">
-                                        <table style="width: 100%; margin: 0 3px;"><tr>
-                                        {% for index, flag in enumerate(sorted(box.flags)) %} 
-                                            <td style="padding: 0 3px;">
-                                                <div class="progress" style="height: 8px; background-color: #424242;" title="{{ flag.name }}">
-                                                    <div class="bar minibar" style="width: {% if flag in user.flags %}100{% else %}0{% end %}%;"></div>
-                                                </div>
-                                            </td>
-                                        {% end %}
-                                        </tr></table>
-                                    </div>
-                                </div>
-                                {% end %}
-                            {% end %}
-                            <br/>
-                        {% else %}
-                            <hr style="margin: 5px 0;">
-                        {% end %}
+
+    {% if options.teams %}
+    <div class="span5 well" style="width: 46%;">
+        <h2>
+            <i class="fa fa-flag"></i> 
+            {{ _("Player") }} {{ _("Mission Progress") }}
+        </h2>
+        <hr style="margin-bottom: 8px;">
+        {% if game_started %}
+            {% for corp in Corporation.all() %}
+                {% set now = datetime.datetime.utcnow() %}
+                
+                {# --- HIDE FUTURE SHEETS --- #}
+                {% if corp.start_time and corp.start_time > now %}
+                    {% continue %}
+                {% end %}
+                
+                {% set corp_boxes = [] %}
+                {% for box in corp.boxes %}
+                    {% set box_level = GameLevel.by_id(box.game_level_id) %}
+                    {% set level_unlocked = box_level.type == 'none' or (team and box_level in team.game_levels) %}
+                    
+                    {% if len(box.flags) > 0 and not box.locked and level_unlocked %}
+                        {% set corp_boxes.append(box) %}
                     {% end %}
                 {% end %}
-            {% else %}
-                <div class="row" style="padding-top: 15px;">
-                    <div class="span1" style="text-align: right;">
-                        <i class="fa fa-pause" style="font-size: 120%;"></i>
-                    </div>
-                    <div class="span7 msgdescription">
-                            {{ _("Waiting for the game to start...") }}
-                    </div>
-                </div>
+                
+                {% if len(corp_boxes) > 0 %}
+                    <h3 class="levelheader">
+                        <i class="fa fa-folder-open-o"></i> {{ corp.name }}
+                    </h3>
+                    {% if corp.description %}<h4 class="levelheader">({{ corp.description }})</h4>{% end %}
+                    
+                    {% set corp_flags = [] %}
+                    {% set captured_flags = [] %}
+                    {% for box in corp_boxes %}
+                        {% for flag in box.flags %}
+                            {% set corp_flags.append(flag) %}
+                            {% if flag in user.flags %}
+                                {% set captured_flags.append(flag) %}
+                            {% end %}
+                        {% end %}
+                    {% end %}
+                    
+                    {% if len(corp_flags) > 0 %}
+                        <div class="progress" style="height: 8px; margin-bottom: 15px; background-color: #424242;">
+                            <div class="bar minibar" style="width: {{ ( len(captured_flags) / float(len(corp_flags)) ) * 100.0 }}%;" title="{{ len(captured_flags) }} / {{ len(corp_flags) }}">
+                            </div>
+                        </div>
+                    {% end %}
+                    
+                    <hr style="margin: 5px 0;">
+                    
+                    {% set is_expired = corp.end_time and corp.end_time < now %}
+                    
+                    {% for box in sorted(corp_boxes) %}
+                        <div class="row" style="margin-left: 16px;">
+                            <div class="span4">
+                                <a href="/user/missions/boxes?uuid={{ box.uuid }}" {% if is_expired %}style="opacity: 0.5; filter: grayscale(100%); cursor: not-allowed;" onclick="return false;" title="LOCKED (Deadline Passed)"{% end %}>
+                                    <h5 style="display: inline;">
+                                        {% if box.operating_system.lower() == "windows" %}
+                                        <i class="fa fa-windows"></i>
+                                        {% elif box.operating_system.lower() == "linux" %}
+                                        <i class="fa fa-linux"></i>
+                                        {% elif box.operating_system.lower() == "apple" %}
+                                        <i class="fa fa-apple"></i>
+                                        {% elif box.operating_system.lower() == "?" %}
+                                        <i class="fa fa-desktop"></i>
+                                        {% else %}
+                                        <i class="fa fa-th"></i>
+                                        {% end %} {{ box.name }}
+                                    </h5>
+                                </a>
+                            </div>
+                            <div class="span8" style="padding-top: 6px;">
+                                <table style="width: 100%; margin: 0 3px;"><tr>
+                                {% for flag in sorted(box.flags) %} 
+                                    <td style="padding: 0 3px;">
+                                        <div class="progress" style="height: 8px; background-color: #424242;" title="{{ flag.name }}">
+                                            <div class="bar minibar" style="width: {% if flag in user.flags %}100{% else %}0{% end %}%;"></div>
+                                        </div>
+                                    </td>
+                                {% end %}
+                                </tr></table>
+                            </div>
+                        </div>
+                    {% end %}
+                    <br/>
+                {% end %}
             {% end %}
-        </div>
+        {% else %}
+            <div class="row" style="padding-top: 15px;">
+                <div class="span1" style="text-align: right;">
+                    <i class="fa fa-pause" style="font-size: 120%;"></i>
+                </div>
+                <div class="span7 msgdescription">
+                        {{ _("Waiting for the game to start...") }}
+                </div>
+            </div>
+        {% end %}
+    </div>
+    {% end %} 
 
-        {% end %} 
-
-
-    
 </div>
 {% end %}
