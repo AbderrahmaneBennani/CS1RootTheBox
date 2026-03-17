@@ -682,6 +682,14 @@ define(
 )
 
 define(
+    "ctf_welcomebanner",
+    default="/static/images/i1_WelcomeBanner_improved.jpg",
+    group="game",
+    help="the image displayed on the welcome page",
+    type=game_type,
+)
+
+define(
     "ctf_tagline",
     default="A Game of Hackers",
     group="game",

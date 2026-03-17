@@ -1,6 +1,6 @@
 {% extends "../main.html" %}
 
-{% block title %}Missions{% end %}
+{% block title %}Sheets{% end %}
 
 {% block header %}
 <link rel="stylesheet" href="/static/css/jstree.css" />
@@ -176,7 +176,7 @@
                     
                         <div class="span6" style="text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 120px;">
                             <h5 class="muted" style="margin: 0 0 5px 0; text-transform: uppercase; letter-spacing: 1px;">
-                                <i class="fa fa-clock-o"></i> Corporation Schedule
+                                <i class="fa fa-clock-o"></i> Sheet Deadline
                             </h5>
                             <small>({{ box.corporation.name }})</small>
 
@@ -192,7 +192,7 @@
                 {% else %}
                     <div style="text-align: center;">
                         <h5 class="muted" style="margin: 0 0 5px 0; text-transform: uppercase; letter-spacing: 1px;">
-                            <i class="fa fa-clock-o"></i> Corporation Schedule
+                            <i class="fa fa-clock-o"></i> Sheet Deadline
                         </h5>
                         <small>({{ box.corporation.name }})</small>
 

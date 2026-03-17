@@ -12,10 +12,11 @@
             </a>
             <a class="brand" href="/">
                 {% if options.debug %}
-                    <i class="fa fa-fw fa-bug"></i>
-                    {{ _("DEBUG") }}
+                <i class="fa fa-fw fa-bug"></i>
+                     {{ _("DEBUG") }}
                 {% else %}
-                    {{ options.game_name }}
+                    <img src="{{ options.ctf_logo }}" style="max-height: 24px; width: auto; display: inline-block; margin-right: 8px; vertical-align: middle; margin-top: -4px;">
+                    {{ options.ctf_tagline }}
                 {% end %}
             </a>
             <div class="nav-collapse">
@@ -35,7 +36,7 @@
                             <li>
                                 <a href="/user/missions">
                                     <i class="fa fa-fw fa-terminal"></i>
-                                    {{ _("Missions") }}
+                                    {{ _("Sheets") }}
                                 </a>
                             </li>
                             {% if options.use_black_market %}
@@ -105,13 +106,7 @@
                             <li>
                                 <a href="/user/share/files">
                                     <i class="fa fa-fw fa-files-o"></i>
-                                    {{ _("File Share") }}
-                              </a>
-                            </li>
-                            <li>
-                                <a href="/user/share/pastebin">
-                                    <i class="fa fa-fw fa-clipboard"></i>
-                                    {{ _("PasteBin") }}
+                                    {{ _("Solution Submission") }}
                               </a>
                             </li>
                             {% end %}
