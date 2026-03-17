@@ -27,52 +27,98 @@
 
 \subsection{Context}
 \Blindtext[1]
+Practical Cybersecurity education like hackerpraktikum is important. But we requires investments when it comes to an online platform that 
+can host and assess these practical exercises. Also worth mentioning that the gamification of these platforms is vital for the motivation of
+students.
 
 \subsection{RootTheBox}
 \Blindtext[1]
+RootTheBox is an open source framework that was originally intended for CTF hacking events. It has various gamified features that are important 
+for a fun ctf event. Features like Game Levels, Banking system, Points System, scoreboard, blackmarket, botnets etc... (Explain them)
 
 \subsection{Objective}
 \Blindtext[1]
+The goal of this project is to transform an instance of the RTB Framework from a CTF platform, where progression is based on game levels, to an 
+academic platform where sheets are released weekly and locked after a strict deadline. It's also vital to support all parts of an academic Assessement
+platform, for example: solution uploads, deadline countdown...
+Due to the time limitation of this project, it was very important to try to be very efficient with the developement of new features. Repurposing existing features 
+for a new purpose is faster than developing a new feature from scratch.
 
 \section{Requirements Analysis}
 \label{sec:reqanalysis}
 
 \subsection{Gap Analysis}
 \Blindtext[1]
+A standard CTF platform unlocks all exercises at once or based on points, whereas courses like Hackerpraktikum require time-gated weekly "Exercise Sheets" with hard deadlines.
+For a CTF Platform, it follows the logic of might the BEST win. Which means that more advanced students can unlock advantages faster (for example point based hints or black market items).
+In an academic setting it is vital that all students regardless of their aptitude towards the subject are treated equally and fairly. A big challenge was using gamifications but maintaining the
+fairness of the "game". 
 
 \subsection{Functional Requirements}
 \Blindtext[1]
+- Mapping Exercise Sheets to RTB's Corporation.
+- Implemeting a Datetime based visibility for Sheets. (auto Lock/unlock) Lock/Gray out old. Hide future.
+- Implementing a Countdown timer in the UI.
+- Creating a one-click "Mark as Done" submission for non-flag tasks.
+- Repurposing File Share to Solution Submission, where students can upload their solutions. Mandatory Linking the uploads to currently active sheets. (++Enable for Single Player)
+- New Gamelevel Unlock: Gamify Bonus Points.
+- Mark as Done without flag.
+- Lock Registrations: Students will receive prepared accounts.
 
 \subsection{Non-Functional Requirements}
 \Blindtext[1]
+- Styling Box Template. Increase Char Limit.
+- Sheets View: Group by Sheet, Hide Future Sheets & Grayout Old ones. Remove Level Grouping.
+- Adjusting UI to fit Hackerpraktikum and I1 Chair.
+- Removing all unused features to avoid confusion.
+- Rewriting Exercise Sheets into Markdown.
+- Story Mode: Add Picture of Prof. Felix Freiling. Adjust the Configuration.
+- Generating Images using Gemini Nano Bannana Pro.
 
 
 \section{Implementation}
 \label{sec:implementation}
 
 \Blindtext[1]
+++SQLLite
 
+- Temporal Access Control.
+- Dashboard Restructuring.
+- Form & Submission Hijacking.
+- Config & File Uploads.
 
 \section{Evaluation}
 \label{sec:evaluation}
 
 \subsection{Feature Verification}
 \Blindtext[1]
+Do the features work?
+Mark as Done ==> the UI reacts as if a correct flag has been submitted, it shows a green bar underneath the box, and can also give rewards or show story mode popup.
+
+
 
 \subsection{Visual Comparison}
 \Blindtext[1]
+Before and After Pictures.
 
 \subsection{Limitations}
 \Blindtext[1]
+A lot of mechanisms still rely on gamelevels and flags (for example: mark as done). due to Time contraints, they have been tweaked to work for our purpose,
+instead of creating the features from scratch. => No flag option when creating box. Renders Mark as done button if that option is detected. UI reaction green bar, reward, and story mode 
+should all be linked to the button.
 
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
 \subsection{Summary}
 \Blindtext[1]
-
+Adaptation was successful, it covers almost all aspects of Hackerpraktikum and removes unwanted features.
 \subsection{Future Work}
 \Blindtext[1]
+Conceptualization of new ways to use RTB's unused features to fairly gamify the platform further.
+
+
+
 
 In the following, there are some usage examples. Related work may be cited via
 \cite{DBLP:conf/sp/FratantonioQCL17} if you only need a reference, or you can
