@@ -26,36 +26,67 @@
 \label{sec:introduction}
 
 \subsection{Context}
-\Blindtext[1]
-Practical Cybersecurity education like hackerpraktikum is important. But we requires investments when it comes to an online platform that 
-can host and assess these practical exercises. Also worth mentioning that the gamification of these platforms is vital for the motivation of
-students.
+Due to the high demand for skilled cybersecurity professionals, there is a growing need for effective and engaging educational platforms
+that can provide students with practical, hands-on experience in cybersecurity. Although traditional classroom-based learning can convey theoretical
+knowledge, it often falls short in preparing students for real-world cybersecurtiy challenges.
+Courses like Hackerpraktikum at the I1 Chair of the FAU are designed to bridge this gap by
+offering practical biweekly exercises that help students develop their hands-on skills in a
+controlled and supportive environment. However, the exercies are distributed currently via 
+exercise sheets and students have to submit their solutions via studon, which is not ideal
+for a course that is supposed to be practical, interactive, and engaging. 
+
+However, providing this type of engaging platform is not a trivial task. It requires a lot 
+of resources, time, and expertise to develop and maintain such a platform. Furthermore, as 
+class sizes grow, these platforms must include automated assessment and tracking tools to 
+evaluate student progress efficiently without overwhelming teaching staff.
+
+Also, the platform must be designed to be user-friendly, and most importantly, gamified.
+As Gamification is a powerful tool that could increase student engagement and motivation.
+By incorporating game-like elements such as points, leaderboards, and rewards.
 
 \subsection{RootTheBox}
-\Blindtext[1]
-RootTheBox is an open source framework that was originally intended for CTF hacking events. It has various gamified features that are important 
-for a fun ctf event. Features like Game Levels, Banking system, Points System, scoreboard, blackmarket, botnets etc... (Explain them)
+Which brings us to RootTheBox (RTB), an open-source CTF framework that has been widely used 
+in the cybersecurity community for hosting Capture The Flag (CTF) competitions. RTB provides
+a robust and very customizable platform that can be adapted for various educational purposes,
+including academic assessments. RTB offers a wide range of features that can be leveraged to
+create an engaging and interactive learning environment for students. To drive engagement, 
+RootTheBox relies heavily on gamification. Participants attempt to identify vulnerabilities, 
+execute exploits, and compromise the target boxes to retrieve hidden cryptographic tokens known 
+as "flags." Submitting these flags to the engine rewards players with points / virtual currency. 
+The platform distinguishes itself from traditional CTF scoreboards by featuring an in-game 
+banking system, allowing players to spend their earned currency on purchasing hints, unlocking 
+advanced game levels, or accessing a simulated black market.
 
+While RootTheBox is a robust and engaging platform, it is primarily designed for short-term CTF
+competitions, which typically last a few hours to a few days. It's default progression models
+are designed to either unlock all challenges simultaneously or gate them dynamically based on points and
+game levels. Consequently, it lacks features that are essential for an academic setting, such as
+time-gated content release, strict deadlines, and a more structured progression system that is 
+not based on points or game levels. Therefore, adapting RootTheBox for academic assessments requires
+ significant modifications to its core features and user interface to meet the specific needs of an 
+ educational environment.
 \subsection{Objective}
-\Blindtext[1]
-The goal of this project is to transform an instance of the RTB Framework from a CTF platform, where progression is based on game levels, to an 
-academic platform where sheets are released weekly and locked after a strict deadline. It's also vital to support all parts of an academic Assessement
-platform, for example: solution uploads, deadline countdown...
-Due to the time limitation of this project, it was very important to try to be very efficient with the developement of new features. Repurposing existing features 
-for a new purpose is faster than developing a new feature from scratch.
+The objective of this project is to adapt the RootTheBox framework to create an engaging and
+interactive platform for academic assessments, specifically tailored for the hackerpraktikum
+course at the I1 Chair of the FAU. This does not only involves modifying and repurposing existing features of
+RTB to fit the academic context but also implementing new features as well as a new time-based
+progression system that aligns with the structure of the course. The adapted platform should
+provide a seamless and user-friendly experience for students, and serve a one-stop solution for
+distributing exercises, submitting solutions, and tracking progress. Additionally, the platform
+should maintain some elements of gamification to keep students motivated and engaged throughout
+the course, while ensuring that the competitive aspects do not overshadow the educational goals
+of the course and certainly do not create an unfair advantage for more advanced students.
 
 \section{Requirements Analysis}
 \label{sec:reqanalysis}
 
 \subsection{Gap Analysis}
-\Blindtext[1]
 A standard CTF platform unlocks all exercises at once or based on points, whereas courses like Hackerpraktikum require time-gated weekly "Exercise Sheets" with hard deadlines.
 For a CTF Platform, it follows the logic of might the BEST win. Which means that more advanced students can unlock advantages faster (for example point based hints or black market items).
 In an academic setting it is vital that all students regardless of their aptitude towards the subject are treated equally and fairly. A big challenge was using gamifications but maintaining the
 fairness of the "game". 
 
 \subsection{Functional Requirements}
-\Blindtext[1]
 - Mapping Exercise Sheets to RTB's Corporation.
 - Implemeting a Datetime based visibility for Sheets. (auto Lock/unlock) Lock/Gray out old. Hide future.
 - Implementing a Countdown timer in the UI.
@@ -66,9 +97,8 @@ fairness of the "game".
 - Lock Registrations: Students will receive prepared accounts.
 
 \subsection{Non-Functional Requirements}
-\Blindtext[1]
 - Styling Box Template. Increase Char Limit.
-- Sheets View: Group by Sheet, Hide Future Sheets & Grayout Old ones. Remove Level Grouping.
+- Sheets View: Group by Sheet, Hide Future Sheets \& Grayout Old ones. Remove Level Grouping.
 - Adjusting UI to fit Hackerpraktikum and I1 Chair.
 - Removing all unused features to avoid confusion.
 - Rewriting Exercise Sheets into Markdown.
@@ -79,30 +109,27 @@ fairness of the "game".
 \section{Implementation}
 \label{sec:implementation}
 
-\Blindtext[1]
+
 ++SQLLite
 
 - Temporal Access Control.
 - Dashboard Restructuring.
-- Form & Submission Hijacking.
-- Config & File Uploads.
+- Form \& Submission Hijacking.
+- Config \& File Uploads.
 
 \section{Evaluation}
 \label{sec:evaluation}
 
 \subsection{Feature Verification}
-\Blindtext[1]
 Do the features work?
 Mark as Done ==> the UI reacts as if a correct flag has been submitted, it shows a green bar underneath the box, and can also give rewards or show story mode popup.
 
 
 
 \subsection{Visual Comparison}
-\Blindtext[1]
 Before and After Pictures.
 
 \subsection{Limitations}
-\Blindtext[1]
 A lot of mechanisms still rely on gamelevels and flags (for example: mark as done). due to Time contraints, they have been tweaked to work for our purpose,
 instead of creating the features from scratch. => No flag option when creating box. Renders Mark as done button if that option is detected. UI reaction green bar, reward, and story mode 
 should all be linked to the button.
@@ -111,12 +138,12 @@ should all be linked to the button.
 \label{sec:conclusion}
 
 \subsection{Summary}
-\Blindtext[1]
+
 Adaptation was successful, it covers almost all aspects of Hackerpraktikum and removes unwanted features.
 \subsection{Future Work}
-\Blindtext[1]
 Conceptualization of new ways to use RTB's unused features to fairly gamify the platform further.
 
+RTB is adversarial but it could use a defensive/system building features.
 
 
 
