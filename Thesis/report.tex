@@ -81,22 +81,66 @@ of the course and certainly do not create an unfair advantage for more advanced 
 \label{sec:reqanalysis}
 
 \subsection{Gap Analysis}
-A standard CTF platform unlocks all exercises at once or based on points, whereas courses like Hackerpraktikum require time-gated weekly "Exercise Sheets" with hard deadlines.
-For a CTF Platform, it follows the logic of might the BEST win. Which means that more advanced students can unlock advantages faster (for example point based hints or black market items).
-In an academic setting it is vital that all students regardless of their aptitude towards the subject are treated equally and fairly. A big challenge was using gamifications but maintaining the
-fairness of the "game". 
+Gap Analysis is the process of comparing the current state of a system with the desired future
+ state to identify the gaps that need to be addressed. In this case, we will compare the 
+ features and functionalities of RootTheBox with the requirements of an academic assessment 
+ platform for the hackerpraktikum course. RTB is designed for CTF competitions, which typically
+ have a different structure and progression model compared to academic courses. For example,
+ RTB's default progression models are designed to rely on points and game levels, which may
+not be suitable for an academic setting where all students should have equal access to exercises
+regardless of their performance. Additionally, RTB does not have built-in features for time-gated
+content release or strict deadlines that are essential for an academic course. Therefore, there
+are significant gaps between the current state of RTB and the desired features for an academic 
+assesment platform, which needs to be addressed through modifications, repurposing, and new
+feature implementations.
 
 \subsection{Functional Requirements}
-- Mapping Exercise Sheets to RTB's Corporation.
-- Implemeting a Datetime based visibility for Sheets. (auto Lock/unlock) Lock/Gray out old. Hide future.
-- Implementing a Countdown timer in the UI.
-- Creating a one-click "Mark as Done" submission for non-flag tasks.
-- Repurposing File Share to Solution Submission, where students can upload their solutions. Mandatory Linking the uploads to currently active sheets. (++Enable for Single Player)
-- New Gamelevel Unlock: Gamify Bonus Points.
-- Mark as Done without flag.
-- Lock Registrations: Students will receive prepared accounts.
+Functional requirements are the specific features and functionalities that the adapted platform must have to meet the needs of the hackerpraktikum course.
+Based on the gap analysis, the following functional requirements have been identified:
+
+- Mapping RTB's Corporations to Exercise Sheets, where each Corporation represents a specific
+exercise sheet, and the boxes within that corporation represent the individual exercieses.
+
+- A new progression model that is not based on points or game levels, but rather on time. This will ensure that all
+students have equal access to exercises regardless of their performance, and enforce the course structure and
+deadlines.
+
+- Corporations should be categorized into three visiblity states: Expired, Active, and Future.
+ Expired Corporations should be locked and grayed out, Active Corporations should be visible 
+ and interactive, and Future Corporations should be completely hidden from the students. 
+ These states will be automatically managed by the new progression system's Lock/Unlock 
+ mechanism based on the current date and the start and end dates of each Corporation.
+
+ - Implementing a "Mark as Done" submission mechanism for exercises that do not have flags. 
+ This will allow students to indicate that they have completed an exercise even if it does not 
+ have a flag to submit, and will trigger the same UI reactions and rewards as submitting a correct flag.
+
+ - Repurposing the existing "File Share" feature to serve as a solution submission portal, 
+ where students can upload their solutions for each exercise. This will provide a centralized 
+ location for students to submit their work and for instructors to review it. 
+ The uploads should be linked to the currently active sheets to ensure that students are 
+ submitting solutions for the correct exercises within the appropriate timeframes.
+
+ - Removing unnecessary features that are not relevant to the academic scope, such as the black
+ market, hints, bots, and any other features that may create an unfair advantage for more advanced
+ students or distract from the educational goals of the course.
+
+ - Implementing a gamified Story Mode that provides students with a narrative and backstory 
+ related to the exercises, which can increase engagement and motivation. This also includes
+ an advanced unlockable Corporation that serves as a bonus exercise sheet with additional 
+ challenges for students who want to go above and beyond the regular exercises, which can earn them
+ bonus points in the end-of-semester evaluation.
+
+ - Leveraging RTB's existing user management system to handle student registrations and account management, 
+ while implementing a lock registration mechanism to ensure that only enrolled students can access the platform. 
+ This will provide a secure and efficient way to manage student accounts and ensure that only authorized users 
+ can access the exercises and submit their solutions.
 
 \subsection{Non-Functional Requirements}
+Non-functional requirements are the quality attributes that the adapted platform must have to ensure a good user experience and meet the needs of the hackerpraktikum course.
+Based on the gap analysis, the following non-functional requirements have been identified:
+
+- Implementing a Countdown timer in the UI.
 - Styling Box Template. Increase Char Limit.
 - Sheets View: Group by Sheet, Hide Future Sheets \& Grayout Old ones. Remove Level Grouping.
 - Adjusting UI to fit Hackerpraktikum and I1 Chair.
