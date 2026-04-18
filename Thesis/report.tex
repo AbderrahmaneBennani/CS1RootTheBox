@@ -65,6 +65,8 @@ time-gated content release, strict deadlines, and a more structured progression 
 not based on points or game levels. Therefore, adapting RootTheBox for academic assessments requires
  significant modifications to its core features and user interface to meet the specific needs of an 
  educational environment.
+
+ ++Maybe split into two, second part terminology ex: Corporation = Sheet
 \subsection{Objective}
 The objective of this project is to adapt the RootTheBox framework to create an engaging and
 interactive platform for academic assessments, specifically tailored for the hackerpraktikum
@@ -153,28 +155,59 @@ Based on the gap analysis, the following non-functional requirements have been i
 \section{Implementation}
 \label{sec:implementation}
 
++How about a table with X axis being the Filenames and Y axis the features, mark X where a feature used a file?
 
-++SQLLite
+- Temporal Access Control
+To implement an timed automatic mechanism of locking and unlocking Exercise sheets. We needed to firt add two new datetime fields in the corporation creation form.
+That way an admin can input the start time and the end time for that specific coporation. Now we needed to change file X, where the functionality of said form is implemented.
+we have edited the createCorporation function to handle the new datetime data and save it in the sql database. Now finally, it was important to automatically disable/enable and hide the coporations,
+so we edited the file X which handles how the box's are being disabled, to that we had to import the datetime module and only render the modules which have a startTime in the past,
+this ensures that future sheets are not displayed. and also gray out and lock corporations who's deadline is in the past, this makes sure that the expired sheets are visibily disabled.
 
-- Temporal Access Control.
-- Dashboard Restructuring.
+- File Share Repurposing.
+We needed to have a one-stop system that the user solely interacts with during the hackerpraktikum, so we repurposed the file share feature that allows users to upload and share files
+with other team members. Admins have already the right to see all shared files grouped by team. The Fileshare feature was however only available for teams, so we had to make it
+available for single player mode as well. After that, we had to add the mandatory dropdown menu to the upload form, that way the user can link his upload to a specific sheet,
+That way, the admins can easily find the submitted solutions for each sheet, and also make sure that students are only submitting solutions for the currently active sheets.
+
 - Form \& Submission Hijacking.
-- Config \& File Uploads.
+We need to have a submission mechanism for exercises that do not have flags, so we implemented a "Mark as Done" button that can be rendered in the box template by inputting "MarkAsDone" as
+a flag. This button is linked to a the normal flag submission mechanism, so when a user clicks on it, it triggers the same UI reactions and rewards as submitting a correct flag. Thus minimzing
+the amount of new code we had to write, and also ensuring that the user experience is consistent across all exercises and flag types.
+
+- RTB Configuration \& SQLLite
+We had to adjust the RTB configuration to fit our needs, such as changing the default progression model, adjusting the user registration settings, and configuring the file share
+feature to fit our new submission system. We also had to make some adjustments to the SQLLite database to accommodate the new datetime fields for the corporations and to link
+the file uploads to specific sheets. ???????????????????????????ß
+
+- Story Mode \& Bonus Sheet
+To implement the Story Mode, we had to create a narrative with professor Felix Freiling as the handler, and the actual student as the agent. We had to adjust the RTB configuration
+to enable the story mode and create the necessary content, such as the story text and the box images. We used Gemini Nano Bannana Pro to generate the images.
+Additionaly, we created an advanced unlockable Corporation that serves as a bonus exercise sheet with additional challenges for students who want to go above and beyond the regular exercises.
+To unlock this Corporation, students must collect 80\% of the flags from the regular exercise sheets, which encourages them to complete the regular exercises while also 
+providing an incentive for them to go above and beyond. 
+
+- Styling / Dashboard Restructuring.
+We had to adjust the UI to fit the hackerpraktikum and I1 Chair's branding. This involved choosing the proper RTB Theme, adjusting the landing page with the I1 Chair's logo, which was
+improved by using Gemini Nano Bannana Pro to fit the theme.
 
 \section{Evaluation}
 \label{sec:evaluation}
 
 \subsection{Feature Verification}
-Do the features work?
-Mark as Done ==> the UI reacts as if a correct flag has been submitted, it shows a green bar underneath the box, and can also give rewards or show story mode popup.
-
+To verify that the implemented features work as intended, we conducted a series of tests for each feature. For the temporal access control, we created test corporations with different
+start and end times, and observed that they were displayed, hidden, or grayed out correctly based on the current date and time. For the file share repurposing, we tested the
+upload functionality and verified that the uploaded files were correctly linked to the specified sheets and were accessible to the admins. We also tested that only active sheets
+were available for linking. For the form and submission hijacking, we tested that the "Mark as Done" button was rendered correctly for exercises with the "MarkAsDone" flag, we monitored
+the network traffic to ensure that clicking the button triggered the same API calls as submitting a correct flag, as well as the same UI reactions and rewards. 
+We also tested that the story mode was functioning correctly and that the content was displayed as intended. Finally, we tested the overall user experience to ensure that it was seamless and user-friendly.
 
 
 \subsection{Visual Comparison}
 Before and After Pictures.
 
 \subsection{Limitations}
-A lot of mechanisms still rely on gamelevels and flags (for example: mark as done). due to Time contraints, they have been tweaked to work for our purpose,
+A lot of mechanisms still rely on gamelevels and flags (for example: mark as done). due to Time contraints, they have been repurposed for our use case,
 instead of creating the features from scratch. => No flag option when creating box. Renders Mark as done button if that option is detected. UI reaction green bar, reward, and story mode 
 should all be linked to the button.
 
@@ -182,9 +215,15 @@ should all be linked to the button.
 \label{sec:conclusion}
 
 \subsection{Summary}
+The adaptation of the RootTheBox framework for academic assessments in the hackerpraktikum course was a complex but rewarding project. We successfully implemented a new 
+time-based progression system that allows for temporal access control of exercise sheets, repurposed the file share feature for solution submissions, and implemented a "Mark as Done" mechanism for exercises without flags.
+We also removed unnecessary features to create a more focused and user-friendly platform, and added a gamified Story Mode to increase student engagement.
+ The adapted platform provides a seamless and interactive experience for students, while also meeting the specific needs of the hackerpraktikum course. 
+ Overall, the adaptation was successful, it covers almost all aspects of Hackerpraktikum and removes unwanted features.
 
-Adaptation was successful, it covers almost all aspects of Hackerpraktikum and removes unwanted features.
 \subsection{Future Work}
+
+
 Conceptualization of new ways to use RTB's unused features to fairly gamify the platform further.
 
 RTB is adversarial but it could use a defensive/system building features.
