@@ -1,56 +1,70 @@
-# >\_ Root the Box
+# RootTheBox: Hackerpraktikum Edition 🎓
 
-[![](https://img.shields.io/badge/license-Apache%202.0-blue.svg?raw=true&sanitize=true)](https://github.com/moloch--/RootTheBox/blob/master/LICENSE)
-[![Code style:
-black](https://img.shields.io/badge/code%20style-black-000000.svg?raw=true&sanitize=true)](https://github.com/ambv/black)
-[![Awesome](https://cdn.rawgit.com/sindresorhus/awesome/d7305f38d29fed78fa85652e3a63e154dd8e8829/media/badge.svg)](https://github.com/apsdehal/awesome-ctf)
+![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat&logo=docker&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.6+-blue.svg)
+![Tornado](https://img.shields.io/badge/Tornado-Web_Server-green)
+![Academic Project](https://img.shields.io/badge/FAU-IT_Security_Chair_I1-darkblue)
 
-Root the Box is a real-time capture the flag (CTF) scoring engine for computer wargames where hackers can practice and learn. The application can be easily configured and modified for any CTF style game. The platform allows you to engage novice and experienced players alike by combining a fun game-like environment with realistic challenges that convey knowledge applicable to the real-world, such as penetration testing, incident response, digital forensics and threat hunting.
+An architectural adaptation of the [RootTheBox](https://github.com/moloch--/RootTheBox) Capture The Flag (CTF) engine, engineered specifically for formal academic assessments and semester-long cybersecurity curricula.
 
-![example](static/images/example.png?raw=true)
+This fork was developed to host the **Hackerpraktikum** course at the Friedrich-Alexander University (FAU) IT Security Chair (I1). It transforms the native open-world, highly competitive CTF environment into a structured, privacy-focused, and time-gated academic syllabus.
 
-## Screenshots & Demo
-Additional platform [screenshots](https://github.com/moloch--/RootTheBox/wiki/Screenshots) and game examples.
+## ✨ Core Academic Features
 
-[RootTheBox Demo](https://roottheboxdemo-ih63mtsgxa-uc.a.run.app/) – _Note it may take a few seconds to wake up. Also, please don't change passwords on the example accounts, but feel free to register a new user._
--   Admin Username `admin` Password `rootthebox`
--   Player Username `player` Password `rootthebox`
+Unlike the standard point-based CTF deployment, this edition includes several backend and frontend overhauls designed for university environments:
 
-If you’re using RootTheBox, please ★Star this repository to show your interest!
+* **⏰ Temporal Access Control:** Replaces point-based level unlocking with strict time-gated progression. Assignments (Exercise Sheets) automatically cycle through *Future* (hidden), *Active* (interactive), and *Expired* (locked) states based on precise `datetime-local` administrator configurations.
+* **📝 Centralized Solution Submission:** The native "Team File Share" has been repurposed into a context-aware, individual file upload portal. Students must select the currently active Exercise Sheet from a dynamically populated dropdown to submit their multi-page markdown or PDF solutions.
+* **✅ Non-Technical Task Verification:** Introduces a seamless "Mark as Done" form-hijacking mechanism for administrative or theoretical tasks (e.g., syllabus acknowledgment), bypassing the need for students to submit dummy cryptographic flags.
+* **🔒 Academic Integrity & Privacy:** Open registration is strictly locked behind pre-distributed University Registration Tokens. To prevent toxic competition and protect student privacy, the global public scoreboard and native collaborative (team-based) features have been structurally disabled.
+* **📖 "Story Mode" & De-gamified UI:** The UI has been stripped of visually noisy CTF tropes and rebuilt to support long-form Markdown syllabi. A custom narrative system guides students through the semester using an academic handler persona ("Prof. Felix").
+* **⭐ Merit-Based Bonus Module:** The native CTF "Black Market" economy was purged and repurposed. Students earn points by completing standard weekly sheets; achieving an 80% completion threshold allows them to "purchase" access to a hidden, advanced bonus module to improve their final grade.
 
-## Features
+## 🛠️ Technical Architecture
 
--   Team Play or Individual Play
--   Real-time animated scoreboard, graphs, and status updates using websockets
--   Flag Types: Static, Regex, Datetime, Multiple Choice, File - w/options for case sensitivity
--   Options for Penalties, Hints, Attempts, Level Bonuses, Dynamic Scoring, Categories and more
--   Built-in team based file/text sharing and Admin game material distribution
--   Integrated [CyberChef](https://gchq.github.io/CyberChef/) in tools menu
--   Chat support, with optional [Rocket Chat](https://rocket.chat/) integration
--   [CTF Time](https://ctftime.org/) compatible JSON scoreboard feed
--   Supports [OWASP Juice Shop CTF](https://github.com/bkimminich/juice-shop-ctf) export
--   Freeze scoreboard at a specific time allowing for end game countdown
--   Optional Story Mode - Supports intro dialog, capture Flag or Section dialog w/graphics
--   Optional [Advanced Features](https://github.com/moloch--/RootTheBox/wiki/Features), such as in-game botnets, "SWAT" players, banking (in-game) money, and wall of sheep displaying cracked passwords
--   Allows for unlocks and upgrades as users capture flags
--   Export and share Boxes/Flags
--   Multiple Language Support
--   Deploy in the [Cloud](https://github.com/moloch--/RootTheBox/wiki/Cloud-Deployment), with [Docker](https://github.com/moloch--/RootTheBox/wiki/Docker-Deployment), or [Direct](https://github.com/moloch--/RootTheBox/wiki/Installation).
--   Site Themes and other cool stuff
+This project maintains the lightweight footprint of the original engine while expanding its capabilities:
+* **Backend:** Asynchronous Python via the [Tornado Web Framework](https://www.tornadoweb.org/).
+* **Database:** Refactored from heavy MySQL dependencies to a streamlined **SQLite** integration using **SQLAlchemy** ORM, expanded to support extensive Markdown descriptions up to 8,192 characters.
+* **Infrastructure:** Fully containerized using **Docker** and **Docker Compose**, utilizing explicit host-mapped volumes to ensure that the database, custom configurations, and student file uploads permanently survive server reboots.
 
-## Setup
+## 🚀 Quick Start (Docker)
 
-See the [Root the Box Wiki](https://github.com/moloch--/RootTheBox/wiki)
+The platform is designed to be deployed quickly using Docker. 
 
-## Platform Requirements
+1. **Clone the repository:**
+   ```bash
+   git clone git@github.com:AbderrahmaneBennani/CS1RootTheBox.git
+   cd CS1RootTheBox
+   ```
 
--   [Python 3](https://www.python.org/), [PyPy](http://pypy.org/) or [Docker](https://github.com/moloch--/RootTheBox/wiki/Docker-Deployment).
--   Install scripts are for [Ubuntu](http://www.ubuntu.com/) >= 18.04 (or [Debian](https://www.debian.org/)) but the application should work on any recent Linux, BSD, MacOS, or Windows system.
+2. **Configure the Environment:**
+   Edit the `rootthebox.cfg` file to customize your university branding, narrative text (Story Mode), and specific course requirements.
 
-## Questions? Problems? Feature Requests?
+3. **Deploy the Containers:**
+   ```bash
+   docker-compose up -d
+   ```
+   The platform will map the necessary volumes for data persistence and initialize the SQLite database automatically.
 
-[Create an issue](https://github.com/moloch--/RootTheBox/issues) on GitHub if you have any questions, problems or feature requests. We're happy to help you out with setup/configuration/edits and we're always brainstorming new ideas and looking for cool stuff to add!
+4. **Access the Platform:**
+   Navigate to `http://localhost:8888` (or your configured port).
+   - Admin Account: Username `admin` Password `rootthebox`
 
-## Contributing
+## 🖼️ Interface Previews
 
-We welcome code contributions, please [see our contributing guidelines](https://github.com/moloch--/RootTheBox/blob/master/CONTRIBUTING.md) on the wiki for more information.
+*(Note to author: Add your actual screenshot files to an `images/` folder in your repo and update these links)*
+
+| Public Homepage | Student Dashboard |
+| :---: | :---: |
+| ![Homepage](Thesis/images/VisualComparison/PostHome.png)<br> *Custom university branding and hidden scoreboards.* | ![Dashboard](Thesis/images/VisualComparison/PostDashboard.png)<br> *Rules of Engagement and streamlined progress tracking.* |
+
+| Exercise Sheets | Challenge View |
+| :---: | :---: |
+| ![Sheets](Thesis/images/VisualComparison/PostMissions.png)<br> *Chronological syllabus with real-time deadline countdowns.* | ![Challenge](Thesis/images/VisualComparison/PostBox.png)<br> *Clean Markdown rendering and "Mark as Done" integration.* |
+
+## ⚖️ Acknowledgments & License
+
+* **Original Framework:** This project is a heavy adaptation of [RootTheBox](https://github.com/moloch--/RootTheBox) created by Moloch and contributors. All credit for the core CTF scoring engine and base architecture goes to the original developers.
+* **Academic Implementation:** Adapted by Abderrahmane Bennani for the IT Security Infrastructures Lab (I1) at Friedrich-Alexander University Erlangen-Nürnberg.
+
+*Please refer to the original RootTheBox repository for base licensing information.*
