@@ -46,7 +46,7 @@ As Gamification is a powerful tool that could increase student engagement and mo
 By incorporating game-like elements such as points, leaderboards, and rewards.
 
 \subsection{RootTheBox}
-Which brings us to \citetitle{rootthebox} (RTB), an open-source CTF framework that has been widely used 
+Which brings us to RootTheBox \cite{rootthebox} (RTB), an open-source CTF framework that has been widely used 
 in the cybersecurity community for hosting Capture The Flag (CTF) competitions. RTB provides
 a robust and very customizable platform that can be adapted for various educational purposes,
 including academic assessments. RTB offers a wide range of features that can be leveraged to
@@ -134,7 +134,7 @@ Non-functional requirements define the quality attributes, system architecture c
     \item \textbf{NFR-05: Privacy and Environment Isolation.} The platform must enforce a strictly siloed assessment environment to protect student privacy and prevent academic misconduct. This requires structurally disabling competitive and collaborative features, explicitly including the global public scoreboard.
 \end{itemize}
 
-
+\clearpage
 \section{Implementation}
 \label{sec:implementation}
 
@@ -166,14 +166,14 @@ Table \ref{tab:file_modifications} provides a high-level architectural overview 
 
 \subsection{Temporal Access Control and Real-Time Tracking}
 
-To enforce the structured, weekly schedule of the Hackerpraktikum, the platform's progression mechanics required a fundamental rewrite. RootTheBox's native progression relies on point accumulation to unlock subsequent game levels. This was replaced with a strict, time-gated mechanism that automatically manages the visibility and accessibility of Exercise Sheets (Corporations) and provides students with real-time deadline tracking.
+To enforce the structured, bi-weekly schedule of the Hackerpraktikum, the platform's progression mechanics required a fundamental rewrite. RootTheBox's native progression relies on point accumulation to unlock subsequent game levels. This was replaced with a strict, time-gated mechanism that automatically manages the visibility and accessibility of Exercise Sheets (Corporations) and provides students with real-time deadline tracking.
 
 \begin{itemize}
-    \item \textbf{Database Schema Expansion:} The core data model was modified to support temporal state mapping. Within \texttt{models/Corporation.py}, the \texttt{Corporation} class was expanded to include two new SQLAlchemy \texttt{DateTime} attributes: \texttt{start\_time} and \texttt{end\_time}. These fields establish the absolute window of availability for each assignment.
+    \item \textbf{Database Schema Expansion:} The core data model was modified to support temporal state mapping. Within \texttt{models/Corporation.py}, the \texttt{Corporation} class was expanded to include two new SQLAlchemy\cite{sqlalchemy} \texttt{DateTime} attributes: \texttt{start\_time} and \texttt{end\_time}. These fields establish the absolute window of availability for each assignment.
 
-    \item \textbf{Administrative Data Ingestion and Timezone Normalization:} To allow instructors to configure assignment deadlines, HTML5 \texttt{datetime-local} input fields were injected into the administrative templates. Because these frontend inputs submit naive string values based on local time, the backend handler \newline (\texttt{handlers/AdminHandlers/AdminGameObjectHandlers.py}) required custom normalization logic. The backend was refactored to intercept the POST data, sanitize the string format, and parse it into a native Python \texttt{datetime} object. Crucially, because the RootTheBox engine strictly evaluates temporal logic in UTC, a static localization offset was implemented. The system manually subtracts the appropriate Central European Time offset from the parsed local time before committing the final, standardized UTC value to the SQLite database.
+    \item \textbf{Administrative Data Ingestion and Timezone Normalization:} To allow instructors to configure assignment deadlines, HTML5 \texttt{datetime-local} input fields were injected into the administrative templates. Because these frontend inputs submit naive string values based on local time, the backend handler (\texttt{handlers/AdminHandlers/AdminGameObjectHand\newline lers.py}) required custom normalization logic. The backend was refactored to intercept the POST data, sanitize the string format, and parse it into a native Python \texttt{datetime} object. Crucially, because the RootTheBox engine strictly evaluates temporal logic in UTC, a static localization offset was implemented. The system manually subtracts the appropriate Central European Time offset from the parsed local time before committing the final, standardized UTC value to the SQLite database.
 
-    \item \textbf{Asynchronous State Management (Background Polling):} A new background task, \texttt{check\_corporation\_timers()}, was integrated into the Tornado event loop \newline within \texttt{rootthebox.py}. Executing every 5 seconds, this routine calculates the current naive UTC time and evaluates it against all Corporation timelines. If a deadline is crossed, it automatically toggles the Corporation's \texttt{locked} property and commits the state change to the database. This guarantees absolute backend state consistency independent of user interaction.
+    \item \textbf{Asynchronous State Management (Background Polling):} A new background task, \texttt{check\_corporation\_timers()}, was integrated into the Tornado \cite{tornado} event loop within \texttt{roottheb\newline ox.py}. Executing every 5 seconds, this routine calculates the current naive UTC time and evaluates it against all Corporation timelines. If a deadline is crossed, it automatically toggles the Corporation's \texttt{locked} property and commits the state change to the database. This guarantees absolute backend state consistency independent of user interaction.
 
     \item \textbf{Backend Endpoint Enforcement:} To prevent students from accessing future or expired challenges via direct URL manipulation, hard enforcement logic was injected into the \texttt{MissionsHandler.py}. A new \texttt{is\_corporation\_active()} helper function evaluates the target box's parent Corporation against the current server time. If the request falls outside the active window, the server aborts the render and instead returns a locked status page preventing data leakage.
 
@@ -185,9 +185,9 @@ To enforce the structured, weekly schedule of the Hackerpraktikum, the platform'
 To streamline the student experience and centralize the submission of academic coursework, the platform required a unified upload portal. RootTheBox natively features a "Team File Share" tool designed for collaborative, multi-player environments. This system was structurally repurposed into an individual solution submission portal, strictly linking uploaded files to active assignments.
 
 \begin{itemize}
-    \item \textbf{Single-Player Decoupling:} The native file-sharing and PasteBin mechanics were securely locked behind conditional team-play checks. To expose this functionality for individual academic assessments, the core backend routing handlers (\texttt{handlers/FileUploadHandlers.py} and \texttt{handlers/PastebinHandlers.py}) were refactored. The authorization logic was expanded to explicitly allow access when the platform operates in single-player mode (\texttt{not options.team\_play}). Correspondingly, the Jinja rendering conditionals (\texttt{\{\% if options.teams \%}\}) were stripped from the navigation templates \newline (\texttt{templates/menu/admin.html} and \texttt{templates/menu/user.html}), and the UI semantics were updated to remove collaborative terminology (e.g., changing "Team File Share" to simply "File Share").
+    \item \textbf{Single-Player Decoupling:} The native file-sharing and PasteBin mechanics were securely locked behind conditional team-play checks. To expose this functionality for individual academic assessments, the core backend routing handlers (\texttt{handlers/FileUploadHandler \newline s.py} and \texttt{handlers/PastebinHandlers.py}) were refactored. The authorization logic was expanded to explicitly allow access when the platform operates in single-player mode (\texttt{not options.team\_play}). Correspondingly, the Jinja rendering conditionals (\texttt{\{\% if options.teams \%}\}) were stripped from the navigation templates (\texttt{templates/menu/admin\newline .html} and \texttt{templates/menu/user.html}), and the UI semantics were updated to remove collaborative terminology (e.g., changing "Team File Share" to simply "Solution Submission").
 
-    \item \textbf{Context-Aware Assignment Linking:} To ensure students only submit solutions for current coursework, the free-text "Description" field in the upload form \newline (\texttt{templates/file\_upload/shared\_files.html}) was replaced with a mandatory, context-aware dropdown menu. This dropdown dynamically populates with the names of currently active Exercise Sheets.
+    \item \textbf{Context-Aware Assignment Linking:} To ensure students only submit solutions for current coursework, the free-text "Description" field in the upload form (\texttt{templates/file\_upload\newline /shared\_files.html}) was replaced with a mandatory, context-aware dropdown menu. This dropdown dynamically populates with the names of currently active Exercise Sheets.
 
     \item \textbf{Dynamic Template Evaluation:} Rather than relying on backend data preparation, the temporal logic was injected directly into the frontend rendering sequence. The Jinja template was modified to import the \texttt{Corporation} model and the Python \texttt{datetime} module. During the rendering phase, the template calculates the current UTC time and iterates through all database Corporations. It evaluates \texttt{start\_time} and \texttt{end\_time} attributes on the fly, rendering an HTML \texttt{<option>} exclusively for assignments that fall within the active temporal window. This guarantees that students cannot accidentally misfile solutions to future or expired sheets.
 \end{itemize}
@@ -199,7 +199,7 @@ Standard Capture The Flag architectures mandate the submission of specific crypt
 \begin{itemize}
     \item \textbf{Conditional Template Interception:} The frontend rendering logic within the challenge view (\texttt{templates/box.html}) was modified to evaluate the underlying data model before rendering the User Interface (UI). During the Jinja2 loop generation, the template inspects the \texttt{flag.name} attribute. If the system detects the specific string "Mark as Done", it aborts the generation of the standard modal-triggering anchor tag.
 
-    \item \textbf{Automated Payload Construction:} Instead of a modal window prompting for user input, the intercepted condition injects a fully constructed, hidden HTML POST form directly into the DOM. This form targets the standard submission endpoint (\texttt{/user/missions/boxes}) and automatically populates the required data schema: it injects the specific \texttt{flag.uuid}, generates the necessary Cross-Site Request Forgery (XSRF) security token, and hardcodes the submission payload (\texttt{<input type="hidden" name="token" value="DONE" />}). 
+    \item \textbf{Automated Payload Construction:} Instead of a modal window prompting for user input, the intercepted condition injects a fully constructed, hidden HTML POST form directly into the DOM. This form targets the standard submission endpoint (\texttt{/user/missions\newline /boxes}) and automatically populates the required data schema: it injects the specific \texttt{flag.uuid}, generates the necessary Cross-Site Request Forgery\cite{owasp_csrf} (XSRF) security token, and hardcodes the submission payload (\texttt{<input type="hidden" name="token" value="DONE" />}). 
 
     \item \textbf{Backend Compatibility and UI/UX:} The user is presented with a single, intuitive "Mark as Done" success button. Because the hidden form perfectly mimics a legitimate user submission, it successfully interfaces with the unmodified Python backend handlers. Clicking the button seamlessly triggers the platform's native validation sequence, logs the completion timestamp, and triggers the standard visual success animations without requiring extensive backend rewrites.
 \end{itemize}
@@ -215,45 +215,43 @@ Standard Capture The Flag challenges typically rely on brief, cryptic descriptio
 \begin{itemize}
     \item \textbf{Data Validation Modification:} To accommodate the full academic exercise sheets, the system's underlying character constraints were structurally expanded. The backend data model (\texttt{models/Box.py}) was modified to increase the \texttt{maxlength} validation threshold from 4,096 to 8,192 characters. Correspondingly, the administrative frontend rendering templates (e.g., \texttt{templates/admin/create/box.html}) were updated to reflect this new limit, preventing database \texttt{ValidationError} exceptions during the ingestion of long-form text.
     
-    \item \textbf{Markdown Syllabus Integration:} With the constraints lifted, the original Hackerpraktikum exercise sheets—spanning Web Security, System Security, Network Security, Digital Forensics, and Binary Security were transcribed from static PDF documents into a centralized Markdown architecture (\texttt{sheets.md}). This allows the RootTheBox native rendering engine to dynamically generate the assignments within the student dashboard, preserving critical formatting such as code blocks, inline emphasis, and structured lists.
+    \item \textbf{Markdown Syllabus Integration:} With the constraints lifted, the original Hackerpraktikum exercise sheets, spanning Web Security, System Security, Network Security, Digital Forensics, and Binary Security were transcribed from static PDF documents into a centralized Markdown architecture (\texttt{sheets.md}). This allows the RootTheBox native rendering engine to dynamically generate the assignments within the student dashboard, preserving critical formatting such as code blocks, inline emphasis, and structured lists.
 \end{itemize}
 
-\subsection{Thematic Customization and Asset Generation}
+\subsection{Thematic Customization and Narrative Integration}
 
-To maximize student immersion and adapt the platform's visual identity to the FAU IT Security Chair (I1), the default aesthetics and configurations required significant customization.
+To maximize student immersion and adapt the platform's visual identity to the FAU IT Security Chair (I1), the default aesthetics and narrative configurations required significant customization.
 
 \begin{itemize}
-    \item \textbf{Configuration Initialization:} The global \texttt{rootthebox.cfg} initialization file was modified to establish the academic baseline. This included redefining the default directory paths for game materials and avatars, adjusting global authentication parameters, and configuring the underlying database schemas to support the newly engineered features.
+    \item \textbf{Narrative Configuration (Story Mode):} The platform's built-in narrative system was customized to replace generic hacker tropes with an overarching academic scenario. Specifically, the Story Mode was configured to feature a custom handler persona, "Prof. Felix." The text arrays for the initial first-login welcome message (\texttt{story\_firstlogin}) and the task-specific completion prompts (capture messages) were entirely rewritten. This provides cohesive, semester-long thematic feedback that directly references the Hackerpraktikum infrastructure and academic expectations.
         
-    \item \textbf{AI-Assisted Asset Generation:} To support the Story Mode and the overarching academic theme, the platform's default graphics were replaced with custom visual assets (e.g., \texttt{vulngames\_big.png}). To ensure high-quality, original, and copyright-compliant branding, these thematic images were conceptualized and artificially generated using Google's state-of-the-art \textbf{Gemini 3 Flash Image} model. The generated assets were subsequently integrated into the platform's static file directories and bound to the UI templates.
+    \item \textbf{AI-Assisted Asset Generation:} To support the adapted theme, default CTF graphics were replaced with custom visual assets. Most notably, the standard platform branding on the public homepage was replaced with a new FAU IT Security Chair (I1) logo, specifically conceptualized and regenerated to fit the dark-mode, hacking-themed aesthetic of the platform. To ensure high-quality and copyright-compliant branding, this asset was generated using Google's Gemini Image model before being integrated into the platform's static file directories and bound to the UI templates.
 \end{itemize}
 
 \subsection{Frontend Architecture and Dashboard Overhaul}
 
-Standard RootTheBox environments utilize a highly gamified User Interface (UI), grouping challenges by arbitrary "Game Levels" and presenting them within stylized, terminal-like wrappers. To align the platform with the Hackerpraktikum's professional context, the frontend architecture—spanning the global navigation, student dashboard, and challenge views—underwent a comprehensive structural redesign.
+Standard RootTheBox environments utilize a highly gamified User Interface (UI), grouping challenges by arbitrary "Game Levels" and presenting them within stylized, terminal-like wrappers. To align the platform with the Hackerpraktikum's professional context, the frontend architecture, spanning the global navigation, student dashboard, and challenge views, underwent a comprehensive structural redesign.
 
 \begin{itemize}
-    \item \textbf{Syllabus-Centric Dashboard Restructuring:} The core student dashboard (\texttt{templates/user/home.html}) and the main overview (\texttt{templates/missions/view.html}) were fundamentally rewritten. The native Jinja2 loops iterating over \texttt{GameLevel} objects were excised and replaced with logic that explicitly groups tasks by \texttt{Corporation} (Exercise Sheets). Extraneous gamified statistics, such as "Hints Taken," were stripped from the UI to focus solely on academic progress.
+    \item \textbf{Syllabus-Centric Dashboard Restructuring:} The core student dashboard (\texttt{templates\newline /user/home.html}) and the main overview (\texttt{templates/missions/view.html}) were fundamentally rewritten. The native Jinja2 loops iterating over \texttt{GameLevel} objects were excised and replaced with logic that explicitly groups tasks by \texttt{Corporation} (Exercise Sheets). Extraneous gamified statistics, such as "Hints Taken," were stripped from the UI to focus solely on academic progress.
 
     \item \textbf{Dynamic Progress Tracking:} To provide immediate visual feedback on coursework completion, mathematical progress evaluation was injected directly into the template rendering phase. The Jinja engine now dynamically calculates the ratio of completed tasks to total tasks within a specific Exercise Sheet (\texttt{len(captured\_flags) / float(len(corp\_flags)) * 100}). This percentage is used to seamlessly render Bootstrap progress bars specific to each weekly assignment.
 
-    \item \textbf{Visual State Enforcement:} Rather than simply hiding expired assignments, the UI was engineered to maintain a complete historical syllabus while visually communicating access restrictions. When the \texttt{is\_expired} condition evaluates to true, the template injects specific CSS properties—\texttt{opacity: 0.5}, \texttt{filter: grayscale(100\%)}, and \texttt{cursor: not-allowed}—directly into the DOM elements. Furthermore, the routing anchors are neutralized using inline JavaScript (\texttt{onclick="return false;"}), preventing navigation while preserving the visual footprint of the expired sheet.
+    \item \textbf{Visual State Enforcement:} Rather than simply hiding expired assignments, the UI was engineered to maintain a complete historical syllabus while visually communicating access restrictions. When the \texttt{is\_expired} condition evaluates to true, the template injects specific CSS properties, \texttt{opacity: 0.5}, \texttt{filter: grayscale(100\%)}, and \texttt{cursor: not-allowed}, directly into the DOM elements. Furthermore, the routing anchors are neutralized using inline JavaScript (\texttt{onclick="return false;"}), preventing navigation while preserving the visual footprint of the expired sheet.
 
-    \item \textbf{Challenge Layout De-Gamification:} The individual target rendering templates (\texttt{templates/missions/box.html}) were streamlined for academic reading. The native CTF-style ASCII art wrappers (e.g., "***** BEGIN SECURE COMMUNIQUE *****") were completely removed. The layout was refactored into a clean, centered container to prioritize the rendering of long-form Markdown text and prominently display the real-time deadline timers alongside the custom entity avatars.
+    \item \textbf{Challenge Layout De-Gamification:} The individual target rendering templates \newline (\texttt{templates/missions/box.html}) were streamlined for academic reading. The native CTF-style ASCII art wrappers were completely removed. The layout was refactored into a clean, centered container to prioritize the rendering of long-form Markdown text and prominently display the real-time deadline timers alongside the custom entity avatars.
 
-    \item \textbf{Lexical and Semantic Navigation:} The platform's navigation bars (\texttt{templates/menu/user.html} and \texttt{templates/menu/admin.html}) were modified to enforce semantic consistency. Hardcoded gamified navigation links were overridden; for instance, the "Missions" endpoint was visually rebranded as "Sheets," and the "File Share" tool was explicitly retitled "Solution Submission" across all user and administrative views.
+    \item \textbf{Lexical and Semantic Navigation:} The platform's navigation bars (\texttt{templates/menu/\newline user.html} and \texttt{templates/menu/admin.html}) were modified to enforce semantic consistency. Hardcoded gamified navigation links were overridden; for instance, the "Missions" endpoint was visually rebranded as "Sheets," and the "File Share" tool was explicitly retitled "Solution Submission" across all user and administrative views.
 \end{itemize}
 
-\subsection{Advanced Bonus Module and Narrative Integration}
+\subsection{Advanced Bonus Module Integration}
 
-To incentivize high-performing students without disrupting the mandatory syllabus, an advanced, optional Exercise Sheet was integrated into the platform. Rather than engineering a custom unlock system from scratch, RootTheBox's native virtual economy and "Black Market" systems were structurally repurposed to act as an academic gating mechanism.
+To incentivize high-performing students without disrupting the mandatory syllabus, an advanced, optional Exercise Sheet was integrated into the platform. Rather than engineering a custom unlock system from scratch, RootTheBox's native virtual economy and banking systems were structurally repurposed to act as an academic gating mechanism.
 
 \begin{itemize}
-    \item \textbf{Narrative Configuration (Story Mode):} The platform's built-in narrative system was heavily customized via the \texttt{rootthebox.cfg} initialization file. The default hacker tropes were replaced with an academic briefing scenario. The \texttt{story\_character} was bound to a custom avatar of the course instructor ("Prof. Felix"), and the \texttt{story\_firstlogin} and \texttt{story\_banking} dialogue arrays were rewritten to provide a cohesive, semester-long narrative that directly references the Hackerpraktikum infrastructure and strict deadlines.
+    \item \textbf{Economic Engine Repurposing:} In a standard CTF deployment, students spend earned virtual money on hints, botnets, or server access. To adapt this for academic extra credit, these distracting standard market features were disabled. Instead, the banking system was explicitly configured to serve a single purpose: allowing students to accumulate funds to dynamically unlock a specialized, hidden \texttt{GameLevel} containing the advanced bonus Corporation.
     
-    \item \textbf{Economic Engine Repurposing:} In a standard deployment, students spend earned points on hints or server access. To adapt this for academic extra credit, the standard Black Market inventory was completely purged. The \texttt{allowed\_market\_items} configuration was restricted to a single, custom entity: the \textit{"Chair's Override Key."}
-    
-    \item \textbf{Threshold-Based Unlocking:} The "Chair's Override Key" functions as an exclusive digital token that unlocks a hidden \texttt{GameLevel} containing the advanced bonus Corporation. The economic cost of this key was mathematically calibrated against the total points available in the standard curriculum. A student must successfully solve approximately 80\% of the mandatory weekly exercise sheets to accumulate enough "credits" to afford the Override Key. This seamlessly transforms an open-world game economy into a strict, merit-based academic reward system.
+    \item \textbf{Threshold-Based Unlocking:} The economic cost to unlock this bonus module was mathematically calibrated against the total money available in the standard curriculum. A student must successfully verify solutions for approximately 80\% of the mandatory bi-weekly exercise sheets to accumulate enough funds to unlock the Secret Sheet. This seamlessly transforms an open-world game economy into a strict, merit-based academic reward system where exceptional proficiency directly improves the student's final grade.
 \end{itemize}
 
 \subsection{Infrastructure Persistence and Access Control}
@@ -276,21 +274,21 @@ To transition the platform from a temporary, event-based Capture The Flag (CTF) 
 To rigorously evaluate the stability, functionality, and security of the adapted platform, a systematic testing phase was conducted. Each core architectural modification was subjected to functional verification to ensure it behaved as intended under both standard and edge-case conditions.
 
 \begin{itemize}
-    \item \textbf{Temporal Access and Enforcement Validation:} The time-gated progression system was tested across multiple simulated timezones and boundary conditions. 
+    \item \textbf{Temporal Access and Enforcement Validation:} The time-gated progression system was tested across multiple simulated boundary conditions. 
     \begin{itemize}
         \item \textit{Frontend State:} Test Corporations were instantiated with varying \texttt{start\_time} and \texttt{end\_time} parameters. The UI successfully omitted future sheets, dynamically rendered active countdowns, and applied grayscale CSS to expired sheets.
-        \item \textit{Backend State:} The asynchronous Tornado polling loop was verified by observing the database state toggle independently of user interaction. Furthermore, attempts to bypass the UI by executing direct URL GET requests to expired or future target endpoints successfully resulted in access denial, confirming the hard enforcement of the \texttt{is\_corporation\_active()} backend logic.
+        \item \textit{Backend State:} The asynchronous Tornado \cite{tornado} polling loop was verified by observing the database state toggle independently of user interaction. Furthermore, attempts to bypass the UI by executing direct URL GET requests to expired or future target endpoints successfully resulted in access denial, confirming the hard enforcement of the \texttt{is\_corporation\_active()} backend logic.
     \end{itemize}
 
     \item \textbf{Submission Mechanics and Data Integrity:} 
     \begin{itemize}
         \item \textit{File Share Routing:} Upload tests confirmed that the dynamic Jinja dropdown strictly populated only currently active Exercise Sheets. Administrator views were verified to correctly group and trace these single-player uploads to the specific assignment.
-        \item \textit{Form Hijacking Simulation:} The "Mark as Done" functionality was verified via network traffic monitoring. Clicking the button successfully generated the necessary Cross-Site Request Forgery (XSRF) tokens and dispatched the hardcoded POST payload (\texttt{token=DONE}), flawlessly mimicking a standard flag submission and triggering the correct database timestamp and visual rewards.
+        \item \textit{Form Hijacking Simulation:} The "Mark as Done" functionality was verified via network traffic monitoring. Clicking the button successfully generated the necessary Cross-Site Request Forgery\cite{owasp_csrf}(XSRF) tokens and dispatched the hardcoded POST payload (\texttt{token=DONE}), flawlessly mimicking a standard flag submission and triggering the correct database timestamp and visual rewards.
         \item \textit{Input Constraint Handling:} Submissions of dense, multi-page Markdown syllabi exceeding 5,000 characters were successfully written to the database without throwing \texttt{ValidationError} exceptions, validating the expanded 8,192 character threshold.
     \end{itemize}
 
-    \item \textbf{Progression Thresholds (Bonus Module):} The academic economy was tested by simulating student point accumulation. The "Chair's Override Key" remained strictly locked until the mathematical threshold of 80\% completion of standard flags was achieved. Purchasing the key correctly depleted the user's balance and unmasked the hidden Game Level containing the bonus Corporation.
-
+    \item \textbf{Progression Thresholds (Bonus Module):} The academic banking system was tested by simulating student fund accumulation. The secret bonus module remained strictly locked until the mathematical threshold of 80\% completion of the mandatory coursework was achieved. Spending the accumulated funds to unlock the module correctly depleted the user's bank balance and dynamically unmasked the hidden Game Level containing the bonus Corporation.
+    
     \item \textbf{Infrastructure Resilience and Security:}
     \begin{itemize}
         \item \textit{Data Persistence:} Container teardowns (\texttt{docker-compose down}) and full system reboots were executed. The host-mapped volumes successfully preserved the SQLite database state, user accounts, and uploaded solution files, proving the system's readiness for a semester-long deployment.
@@ -396,7 +394,7 @@ While the adapted implementation successfully satisfies the requirements of an a
 
 The most prominent limitation is the platform's rigid reliance on the native \texttt{GameLevel} and \texttt{Flag} data models. For example, the "Mark as Done" functionality, while seamless for the student, operates purely as a frontend form-hijacking mechanism. It requires the underlying backend to process a hardcoded "dummy flag" to verify task completion. 
 
-Consequently, the native User Interface (UI) reactions—such as the green success bars, point distribution, and Story Mode dialogue triggers—are still mathematically bound to the engine's cryptographic flag-evaluation logic, rather than an explicit "Task Acknowledgment" system.
+Consequently, the native User Interface (UI) reactions, such as the green success bars, point distribution, and Story Mode dialogue triggers, are still mathematically bound to the engine's cryptographic flag-evaluation logic, rather than an explicit "Task Acknowledgment" system.
 
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
@@ -407,7 +405,7 @@ This project detailed the comprehensive architectural adaptation of the RootTheB
 
 By fundamentally restructuring the native point-based progression mechanics, the platform now enforces strict temporal access control, ensuring exercise sheets are exclusively available within their designated academic windows. The native collaborative tools were successfully securely decoupled and repurposed into a centralized, context-aware solution submission portal. Additionally, to accommodate non-exploitative coursework, a template-level form-hijacking mechanism was engineered to provide seamless "Mark as Done" functionality without requiring extensive database rewrites.
 
-Beyond the backend temporal and routing logic, a significant structural overhaul of the frontend User Interface (UI) was achieved. By stripping away extraneous competitive features—such as global scoreboards and arbitrary game levels—and replacing them with dynamic progress tracking and an academically themed narrative (Story Mode), the platform successfully mitigates the cognitive load of open-world gamification. 
+Beyond the backend temporal and routing logic, a significant structural overhaul of the frontend User Interface (UI) was achieved. By stripping away extraneous competitive features, such as global scoreboards and arbitrary game levels, and replacing them with dynamic progress tracking and an academically themed narrative (Story Mode), the platform successfully mitigates the cognitive load of open-world gamification. 
 
 Ultimately, the implementation successfully bridged the gap between offensive security gamification and formal academic constraints. The resulting infrastructure provides a robust, persistent, and engaging educational environment that fully satisfies the stringent pedagogical and administrative requirements of the FAU IT Security Chair (I1).
 
@@ -417,7 +415,7 @@ While the current adaptation successfully establishes a stable academic baseline
 
 \vspace{0.3cm}
 \noindent\textbf{1. Database Schema Decoupling (Technical Debt)} \\
-To resolve the technical debt accrued during the adaptation process, future iterations should focus on fundamentally decoupling the database schema (specifically the \texttt{Box} model) from the rigid \texttt{Flag} requirement. An optimal implementation would introduce a native boolean attribute (e.g., \texttt{is\_acknowledgment\_only}) directly into the SQLAlchemy schema. This would allow the backend routing handlers to natively process non-technical, "Mark as Done" submissions, directly triggering reward distribution and narrative state changes without requiring frontend template-level workarounds.
+To resolve the technical debt accrued during the adaptation process, future iterations should focus on fundamentally decoupling the database schema (specifically the \texttt{Box} model) from the rigid \texttt{Flag} requirement. An optimal implementation would introduce a native boolean attribute (e.g., \texttt{is\_acknowledgment\_only}) directly into the SQLAlchemy\cite{sqlalchemy} schema. This would allow the backend routing handlers to natively process non-technical, "Mark as Done" submissions, directly triggering reward distribution and narrative state changes without requiring frontend template-level workarounds.
 
 \vspace{0.3cm}
 \noindent\textbf{2. Integration of Fair Gamification Mechanics} \\
@@ -457,6 +455,7 @@ RootTheBox is inherently designed as an offensive, adversarial platform (Red Tea
 \makebib
 
 \vfill
+\clearpage
 \makedeclaration
 
 % Please read the following declaration carefully and adapt it for your own work!
